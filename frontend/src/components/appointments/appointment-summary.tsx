@@ -1,0 +1,78 @@
+import { CalendarClock, Pencil, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { AppointmentBadge } from "@/components/appointments/appointment-list";
+import { Button } from "@/components/ui/button";
+import type { Appointment } from "@/lib/api/types";
+
+export function AppointmentSummary({
+  appointment,
+  currentUserId,
+  onArrived,
+  onCancel,
+  onNoShow,
+  onReschedule,
+  onStartVisit,
+}: {
+  appointment: Appointment;
+  currentUserId: string;
+  onArrived: () => void;
+  onCancel: () => void;
+  onNoShow: () => void;
+  onReschedule: () => void;
+  onStartVisit: () => void;
+}) {
+  const t = useTranslations();
+  const isOpen = ["planned", "arrived"].includes(appointment.status);
+  return (
+    <section className="rounded-xl border border-[var(--border)] bg-white p-5 md:p-6">
+      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-semibold text-slate-950">
+              {appointment.patient_name}
+            </h1>
+            <AppointmentBadge status={appointment.status} />
+          </div>
+          <p className="mt-2 text-sm text-slate-500">{appointment.reason}</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600">
+            <span className="inline-flex items-center gap-2">
+              <CalendarClock className="size-4 text-slate-400" />
+              {new Date(appointment.start_at).toLocaleString()}
+            </span>
+            <span>{appointment.duration_minutes} min</span>
+            <span>{appointment.doctor_name}</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {appointment.status === "planned" && (
+            <>
+              <Button onClick={onArrived}>{t("appointments.markArrived")}</Button>
+              <Button variant="secondary" onClick={onReschedule}>
+                <Pencil className="size-4" />
+                {t("appointments.reschedule")}
+              </Button>
+            </>
+          )}
+          {appointment.status === "arrived" &&
+            appointment.doctor_id === currentUserId && (
+              <Button onClick={onStartVisit}>
+                <Play className="size-4" />
+                {t("appointments.startVisit")}
+              </Button>
+            )}
+          {isOpen && (
+            <Button variant="danger" onClick={onCancel}>
+              {t("appointments.cancel")}
+            </Button>
+          )}
+          {appointment.status === "planned" && (
+            <Button variant="ghost" onClick={onNoShow}>
+              {t("appointments.noShow")}
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -5,24 +5,12 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others --names frontend,backend \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev": "docker compose up --build",
     "dev:frontend": "npm --prefix frontend run dev",
-    "dev:backend": "uv run --directory backend uvicorn clinical_ai.main:app --app-dir src --reload",
+    "dev:backend": "docker compose up --build backend db",
     "build": "npm run build:frontend",
     "build:frontend": "npm --prefix frontend run build",
     "start": "npm run start:frontend",
     "start:frontend": "npm --prefix frontend run start"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.1",
-    "prettier": "^3.6.2"
-  },
-  "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.1.0",
-    "@fortawesome/free-regular-svg-icons": "^7.1.0",
-    "@fortawesome/free-solid-svg-icons": "^7.1.0",
-    "@fortawesome/react-fontawesome": "^3.1.0",
-    "react-fontawesome": "^1.7.1",
-    "tailwind-scrollbar": "^4.0.2"
   }
 }

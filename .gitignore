@@ -11,6 +11,8 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+*.tsbuildinfo
+.eslintcache
 chat_histories/
 Overleaf/
 prace/
