@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { RequiredMark } from "@/components/form/required-mark";
 import { ApiError, apiMutation } from "@/lib/api/client";
 
 const schema = z.object({
@@ -48,9 +49,9 @@ export function ChangePasswordForm() {
       <div className="space-y-2">
         <label className="text-sm font-semibold text-slate-700">
           {t("auth.currentPassword")}
+          <RequiredMark />
         </label>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
           autoFocus
           {...register("current_password")}
@@ -64,9 +65,9 @@ export function ChangePasswordForm() {
       <div className="space-y-2">
         <label className="text-sm font-semibold text-slate-700">
           {t("auth.newPassword")}
+          <RequiredMark />
         </label>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           {...register("new_password")}
         />

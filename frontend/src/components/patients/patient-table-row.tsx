@@ -1,11 +1,16 @@
+"use client";
+
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { Patient } from "@/lib/api/types";
+import { useSession } from "@/components/providers/session-provider";
+import { formatDate } from "@/lib/utils";
 
 export function PatientTableRow({ patient }: { patient: Patient }) {
   const t = useTranslations();
+  const user = useSession();
   return (
     <tr className="group hover:bg-slate-50/80">
       <td className="px-5 py-4">
@@ -20,7 +25,7 @@ export function PatientTableRow({ patient }: { patient: Patient }) {
         </p>
       </td>
       <td className="px-5 py-4 text-sm text-slate-600">
-        {new Date(patient.date_of_birth).toLocaleDateString()}
+        {formatDate(patient.date_of_birth, user.date_format)}
       </td>
       <td className="px-5 py-4">
         <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">

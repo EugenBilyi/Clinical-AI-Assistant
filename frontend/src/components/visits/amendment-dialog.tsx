@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 
 export function AmendmentDialog({
   open,
@@ -23,14 +24,13 @@ export function AmendmentDialog({
       title={t("clinical.amend")}
       description={t("clinical.amendHint")}
     >
-      <label className="block space-y-2">
-        <span className="text-sm font-semibold">{t("clinical.amendReason")}</span>
+      <FormField required label={t("clinical.amendReason")}>
         <Input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           autoFocus
         />
-      </label>
+      </FormField>
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           {t("common.cancel")}

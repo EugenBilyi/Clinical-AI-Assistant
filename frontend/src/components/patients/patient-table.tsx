@@ -5,10 +5,19 @@ import { useTranslations } from "next-intl";
 import { usePatients } from "@/components/patients/hooks/use-patients";
 import { PatientTableRow } from "@/components/patients/patient-table-row";
 import { PatientTableToolbar } from "@/components/patients/patient-table-toolbar";
+import { SortableTableHeader } from "@/components/patients/sortable-table-header";
 
 export function PatientTable() {
   const t = useTranslations();
-  const { patients, isLoading, search, setSearch } = usePatients();
+  const {
+    patients,
+    isLoading,
+    search,
+    setSearch,
+    sortBy,
+    sortOrder,
+    sort,
+  } = usePatients();
 
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
@@ -17,10 +26,22 @@ export function PatientTable() {
         <table className="w-full min-w-[760px] border-collapse text-left">
           <thead className="bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-5 py-3 font-semibold">{t("patients.name")}</th>
-              <th className="px-5 py-3 font-semibold">
+              <SortableTableHeader
+                column="name"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={sort}
+              >
+                {t("patients.name")}
+              </SortableTableHeader>
+              <SortableTableHeader
+                column="date_of_birth"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={sort}
+              >
                 {t("patients.dateOfBirth")}
-              </th>
+              </SortableTableHeader>
               <th className="px-5 py-3 font-semibold">
                 {t("patients.identifier")}
               </th>

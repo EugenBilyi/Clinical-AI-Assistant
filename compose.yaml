@@ -23,7 +23,7 @@ services:
       args:
         INSTALL_DEV: "true"
     container_name: nis-backend
-    command: uvicorn clinical_ai.main:app --app-dir src --host 0.0.0.0 --port 8000 --reload
+    command: sh -c "alembic upgrade head && exec uvicorn clinical_ai.main:app --app-dir src --host 0.0.0.0 --port 8000 --reload"
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-clinical}:${POSTGRES_PASSWORD:-clinical}@db:5432/${POSTGRES_DB:-clinical_nis}
     ports:

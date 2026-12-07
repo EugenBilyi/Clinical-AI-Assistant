@@ -50,7 +50,7 @@ docker compose exec backend alembic current
 The application schema revision is:
 
 ```text
-0005_backend_integrity
+0008_user_date_format
 ```
 
 ORM metadata drift can be checked with:

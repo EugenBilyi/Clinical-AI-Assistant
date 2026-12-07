@@ -106,6 +106,7 @@ class AuthService:
         self,
         user_id: UUID,
         display_name: str,
+        date_format: str | None,
     ) -> User:
         user = self.db.get(User, user_id)
         if user is None or not user.is_active:
@@ -114,12 +115,16 @@ class AuthService:
         if not 1 <= len(normalized) <= 30:
             raise ValidationError("Display name must contain 1 to 30 characters")
         user.display_name = normalized
+        changed_fields = ["display_name"]
+        if date_format is not None:
+            user.date_format = date_format
+            changed_fields.append("date_format")
         AuditService(self.db).record(
             actor_id=user.id,
             event_type="user.profile_updated",
             object_type="user",
             object_id=user.id,
-            changed_fields=["display_name"],
+            changed_fields=changed_fields,
         )
         self.db.commit()
         self.db.refresh(user)

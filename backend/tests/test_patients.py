@@ -88,3 +88,91 @@ def test_doctor_can_read_but_cannot_change_patient(
         f"/api/patients/{patient_id}",
         json={"first_name": "Changed"},
     ).status_code == 403
+
+
+def test_patient_search_matches_partial_first_and_last_name(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    registrar = create_user(db_session, "registrar")
+    login(client, registrar.email)
+    response = client.post(
+        "/api/patients",
+        json={
+            "first_name": "Jana",
+            "last_name": "Baláž",
+            "date_of_birth": "1990-05-12",
+            "gender": "female",
+            "phone_e164": "+421900000001",
+            "insurance_status": "absent",
+            "address": {
+                "street": "Main",
+                "house_number": "1",
+                "city": "Košice",
+                "postal_code": "04001",
+                "country_code": "SK",
+            },
+        },
+    )
+    assert response.status_code == 201, response.text
+    patient_id = response.json()["id"]
+
+    for query_text in (
+        "Jana Baláž",
+        "Jana B",
+        "Balaz",
+        "Baláž Jana",
+        "12.05.1990",
+        "12.5.1990",
+        "12/05/1990",
+        "5/12/1990",
+        "1990-05-12",
+    ):
+        response = client.get("/api/patients", params={"query": query_text})
+
+        assert response.status_code == 200
+        assert [item["id"] for item in response.json()] == [patient_id]
+
+
+def test_patient_sorting_by_name_and_birth_date(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    registrar = create_user(db_session, "registrar")
+    login(client, registrar.email)
+
+    create_patient(client, suffix="zeta")
+    payload = {
+        "first_name": "Alpha",
+        "last_name": "Patient",
+        "date_of_birth": "1980-01-01",
+        "gender": "unknown",
+        "phone_e164": "+421900000002",
+        "insurance_status": "absent",
+        "address": {
+            "street": "Main",
+            "house_number": "2",
+            "city": "Košice",
+            "postal_code": "04001",
+            "country_code": "SK",
+        },
+    }
+    assert client.post("/api/patients", json=payload).status_code == 201
+
+    by_name = client.get(
+        "/api/patients",
+        params={"sort_by": "name", "sort_order": "asc"},
+    )
+    assert [item["first_name"] for item in by_name.json()] == [
+        "Alpha",
+        "Patient-zeta",
+    ]
+
+    by_birth_date = client.get(
+        "/api/patients",
+        params={"sort_by": "date_of_birth", "sort_order": "asc"},
+    )
+    assert [item["date_of_birth"] for item in by_birth_date.json()] == [
+        "1980-01-01",
+        "1990-05-12",
+    ]

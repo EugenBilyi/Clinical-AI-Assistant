@@ -23,10 +23,14 @@ def test_auth_password_change_and_rbac(
     assert too_long.status_code == 422
     renamed = client.patch(
         "/api/auth/profile",
-        json={"display_name": "Dr. Administrator"},
+        json={
+            "display_name": "Dr. Administrator",
+            "date_format": "DD/MM/YYYY",
+        },
     )
     assert renamed.status_code == 200
     assert renamed.json()["display_name"] == "Dr. Administrator"
+    assert renamed.json()["date_format"] == "DD/MM/YYYY"
 
     response = client.post(
         "/api/auth/change-password",

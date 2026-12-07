@@ -9,6 +9,7 @@ import type { ClinicalProfile } from "@/components/visits/hooks/use-clinical-pro
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 
 export function TherapyPanel({
   therapies,
@@ -68,34 +69,40 @@ export function TherapyPanel({
         title={t("clinical.addTherapy")}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          {[
+          {([
             ["medication_name", t("clinical.medication")],
             ["dosage", t("clinical.dosage")],
             ["administration_route", t("clinical.route")],
             ["frequency", t("clinical.frequency")],
-          ].map(([field, label]) => (
-            <Input
+          ] as const).map(([field, label]) => (
+            <FormField
               key={field}
-              placeholder={label}
-              value={form[field as keyof typeof form]}
+              required={field === "medication_name"}
+              label={label}
+            >
+              <Input
+                value={form[field]}
+                onChange={(event) =>
+                  setForm((value) => ({
+                    ...value,
+                    [field]: event.target.value,
+                  }))
+                }
+              />
+            </FormField>
+          ))}
+          <FormField label={t("clinical.startDate")}>
+            <Input
+              type="date"
+              value={form.start_date}
               onChange={(event) =>
                 setForm((value) => ({
                   ...value,
-                  [field]: event.target.value,
+                  start_date: event.target.value,
                 }))
               }
             />
-          ))}
-          <Input
-            type="date"
-            value={form.start_date}
-            onChange={(event) =>
-              setForm((value) => ({
-                ...value,
-                start_date: event.target.value,
-              }))
-            }
-          />
+          </FormField>
         </div>
         <DialogActions
           onCancel={() => setOpen(false)}

@@ -44,6 +44,7 @@ def login(
         first_name=user.first_name,
         last_name=user.last_name,
         display_name=user.display_name,
+        date_format=user.date_format,
         role_code=role_code,
         is_active=user.is_active,
         must_change_password=user.must_change_password,
@@ -83,6 +84,7 @@ def get_me(
         first_name=user.first_name,
         last_name=user.last_name,
         display_name=user.display_name,
+        date_format=user.date_format,
         role_code=current_user.role_code,
         is_active=user.is_active,
         must_change_password=user.must_change_password,
@@ -115,6 +117,7 @@ def update_profile(
     user = AuthService(db).update_profile(
         current_user.id,
         request.display_name,
+        request.date_format,
     )
     return UserResponse(
         id=user.id,
@@ -122,6 +125,7 @@ def update_profile(
         first_name=user.first_name,
         last_name=user.last_name,
         display_name=user.display_name,
+        date_format=user.date_format,
         role_code=current_user.role_code,
         is_active=user.is_active,
         must_change_password=user.must_change_password,

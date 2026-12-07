@@ -6,6 +6,7 @@
   ],
   "scripts": {
     "dev": "docker compose up --build",
+    "db:seed": "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U clinical -d clinical_nis < backend/initial_data.sql",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "docker compose up --build backend db",
     "build": "npm run build:frontend",

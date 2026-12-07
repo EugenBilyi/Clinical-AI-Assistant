@@ -1,4 +1,9 @@
 export type RoleCode = "registrar" | "doctor" | "administrator";
+export type DateFormat =
+  | "DD.MM.YYYY"
+  | "DD/MM/YYYY"
+  | "MM/DD/YYYY"
+  | "YYYY-MM-DD";
 
 export interface User {
   id: string;
@@ -6,6 +11,7 @@ export interface User {
   first_name: string;
   last_name: string;
   display_name: string | null;
+  date_format: DateFormat;
   role_code: RoleCode;
   is_active: boolean;
   must_change_password: boolean;

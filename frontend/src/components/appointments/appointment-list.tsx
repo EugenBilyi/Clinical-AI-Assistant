@@ -7,11 +7,14 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { useSession } from "@/components/providers/session-provider";
 import { api } from "@/lib/api/client";
 import type { Appointment } from "@/lib/api/types";
+import { formatDate } from "@/lib/utils";
 
 export function AppointmentList() {
   const t = useTranslations();
+  const user = useSession();
   const [status, setStatus] = useState("all");
   const { data = [], isLoading } = useQuery({
     queryKey: ["appointments"],
@@ -68,10 +71,9 @@ export function AppointmentList() {
             <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
               <CalendarDays className="size-4 text-slate-400" />
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                {new Date(day).toLocaleDateString(undefined, {
+                {formatDate(day, user.date_format)} ·{" "}
+                {new Date(`${day}T00:00:00`).toLocaleDateString(undefined, {
                   weekday: "long",
-                  month: "long",
-                  day: "numeric",
                 })}
               </span>
             </div>

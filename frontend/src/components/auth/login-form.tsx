@@ -10,6 +10,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { RequiredMark } from "@/components/form/required-mark";
 import { ApiError, apiMutation } from "@/lib/api/client";
 import type { User } from "@/lib/api/types";
 import { homeForRole } from "@/lib/rbac";
@@ -50,6 +52,7 @@ export function LoginForm() {
       <div className="space-y-2">
         <label className="text-sm font-semibold text-slate-700" htmlFor="email">
           {t("auth.email")}
+          <RequiredMark />
         </label>
         <Input
           id="email"
@@ -70,10 +73,10 @@ export function LoginForm() {
           htmlFor="password"
         >
           {t("auth.password")}
+          <RequiredMark />
         </label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           aria-invalid={Boolean(errors.password)}
           {...register("password")}

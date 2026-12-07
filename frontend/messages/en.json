@@ -42,6 +42,8 @@
     "email": "Email",
     "emailPlaceholder": "name@hospital.com",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "changeTitle": "Change your temporary password",
@@ -65,6 +67,7 @@
     "request_error": "The request could not be completed."
   },
   "dashboard": {
+    "today": "Today",
     "welcome": "Good afternoon, {name}",
     "workday": "Here is your work overview.",
     "upcoming": "Upcoming appointments",
@@ -217,6 +220,7 @@
     "allergen": "Allergen",
     "reaction": "Reaction",
     "durationYears": "Duration in years",
+    "startDate": "Start date",
     "years": "years",
     "allergyStatus": {
       "no_known_allergies": "No known allergies",
@@ -244,7 +248,15 @@
     "email": "Email",
     "role": "Role",
     "language": "Interface language",
-    "password": "Password"
+    "password": "Password",
+    "dateFormat": "Date format",
+    "dateFormatHint": "The selected format is used throughout all date displays.",
+    "dateFormats": {
+      "dmyDot": "DD.MM.YYYY — 31.12.2026",
+      "dmySlash": "DD/MM/YYYY — 31/12/2026",
+      "mdySlash": "MM/DD/YYYY — 12/31/2026",
+      "iso": "YYYY-MM-DD — 2026-12-31"
+    }
   },
   "admin": {
     "users": "Users",

@@ -1,7 +1,8 @@
 import re
 from uuid import UUID
+from typing import Literal
 
-from sqlalchemy import String, cast, exists, func, or_, select, update
+from sqlalchemy import String, and_, cast, exists, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from clinical_ai.core.errors import ConflictError, NotFoundError, ValidationError
@@ -31,6 +32,8 @@ class PatientService:
         query_text: str | None,
         limit: int,
         offset: int,
+        sort_by: Literal["default", "name", "date_of_birth"] = "default",
+        sort_order: Literal["asc", "desc"] = "asc",
     ) -> list[PatientListItem]:
         identifier_subquery = (
             select(PatientIdentifier.identifier_value)
@@ -46,29 +49,72 @@ class PatientService:
         query = (
             select(Patient, identifier_subquery.label("active_identifier"))
             .where(Patient.is_active.is_(True))
-            .order_by(Patient.last_name, Patient.first_name)
-            .limit(limit)
-            .offset(offset)
         )
 
-        if query_text:
-            normalized = f"%{query_text.strip()}%"
-            query = query.where(
-                or_(
-                    Patient.first_name.ilike(normalized),
-                    Patient.last_name.ilike(normalized),
-                    Patient.phone_e164.ilike(normalized),
-                    Patient.email.ilike(normalized),
-                    cast(Patient.id, String).ilike(normalized),
-                    exists(
-                        select(PatientIdentifier.id).where(
-                            PatientIdentifier.patient_id == Patient.id,
-                            PatientIdentifier.is_active.is_(True),
-                            PatientIdentifier.identifier_value.ilike(normalized),
-                        )
-                    ),
-                )
+        if sort_by == "name":
+            name_columns = (Patient.first_name, Patient.last_name)
+            query = query.order_by(
+                *(column.desc() if sort_order == "desc" else column.asc()
+                  for column in name_columns)
             )
+        elif sort_by == "date_of_birth":
+            date_column = Patient.date_of_birth
+            query = query.order_by(
+                date_column.desc() if sort_order == "desc" else date_column.asc()
+            )
+        else:
+            query = query.order_by(Patient.last_name, Patient.first_name)
+
+        query = query.limit(limit).offset(offset)
+
+        if query_text:
+            terms = query_text.strip().split()
+            if terms:
+                full_name = func.concat_ws(
+                    " ",
+                    Patient.first_name,
+                    Patient.last_name,
+                )
+                searchable_dates = [
+                    func.to_char(Patient.date_of_birth, "DD.MM.YYYY"),
+                    func.to_char(Patient.date_of_birth, "FMDD.FMMM.YYYY"),
+                    func.to_char(Patient.date_of_birth, "DD/MM/YYYY"),
+                    func.to_char(Patient.date_of_birth, "FMDD/FMMM/YYYY"),
+                    func.to_char(Patient.date_of_birth, "MM/DD/YYYY"),
+                    func.to_char(Patient.date_of_birth, "FMMM/FMDD/YYYY"),
+                    func.to_char(Patient.date_of_birth, "DD-MM-YYYY"),
+                    func.to_char(Patient.date_of_birth, "FMDD-FMMM-YYYY"),
+                    cast(Patient.date_of_birth, String),
+                ]
+                query = query.where(
+                    and_(
+                        *(
+                            or_(
+                                full_name.ilike(f"%{term}%"),
+                                func.unaccent(full_name).ilike(
+                                    func.unaccent(f"%{term}%")
+                                ),
+                                or_(
+                                    *(date_value.ilike(f"%{term}%")
+                                      for date_value in searchable_dates)
+                                ),
+                                Patient.phone_e164.ilike(f"%{term}%"),
+                                Patient.email.ilike(f"%{term}%"),
+                                cast(Patient.id, String).ilike(f"%{term}%"),
+                                exists(
+                                    select(PatientIdentifier.id).where(
+                                        PatientIdentifier.patient_id == Patient.id,
+                                        PatientIdentifier.is_active.is_(True),
+                                        PatientIdentifier.identifier_value.ilike(
+                                            f"%{term}%"
+                                        ),
+                                    )
+                                )
+                            )
+                            for term in terms
+                        )
+                    )
+                )
 
         return [
             PatientListItem(

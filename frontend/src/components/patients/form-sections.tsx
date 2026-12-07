@@ -6,6 +6,7 @@ import type { UseFormReturn } from "react-hook-form";
 import { FormField } from "@/components/form/form-field";
 import { FormSection } from "@/components/form/form-section";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { PatientFormValues } from "@/components/patients/hooks/use-patient-form";
 
 type FormProps = {
@@ -20,23 +21,23 @@ export function IdentitySection({ form }: FormProps) {
       title={t("patientForm.identity")}
       description={t("patientForm.identityHint")}
     >
-      <FormField label={t("patientForm.firstName")} error={formState.errors.first_name?.message}>
+      <FormField required label={t("patientForm.firstName")} error={formState.errors.first_name?.message}>
         <Input autoFocus {...register("first_name")} />
       </FormField>
-      <FormField label={t("patientForm.lastName")} error={formState.errors.last_name?.message}>
+      <FormField required label={t("patientForm.lastName")} error={formState.errors.last_name?.message}>
         <Input {...register("last_name")} />
       </FormField>
-      <FormField label={t("patients.dateOfBirth")} error={formState.errors.date_of_birth?.message}>
+      <FormField required label={t("patients.dateOfBirth")} error={formState.errors.date_of_birth?.message}>
         <Input type="date" {...register("date_of_birth")} />
       </FormField>
-      <FormField label={t("patientForm.gender")} error={formState.errors.gender?.message}>
-        <select className="form-select" {...register("gender")}>
+      <FormField required label={t("patientForm.gender")} error={formState.errors.gender?.message}>
+        <Select {...register("gender")}>
           {(["unknown", "female", "male", "other"] as const).map((value) => (
             <option key={value} value={value}>
               {t(`patientForm.genderOptions.${value}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </FormField>
       <FormField label={t("patientForm.rodneNumber")} error={formState.errors.rodne_number?.message}>
         <Input placeholder="900512/4824" {...register("rodne_number")} />
@@ -71,14 +72,14 @@ export function InsuranceSection({ form }: FormProps) {
   const { register, watch } = form;
   return (
     <FormSection title={t("patientForm.insurance")}>
-      <FormField label={t("patientForm.insuranceStatus")}>
-        <select className="form-select" {...register("insurance_status")}>
+      <FormField required label={t("patientForm.insuranceStatus")}>
+        <Select {...register("insurance_status")}>
           {(["unknown", "present", "absent"] as const).map((value) => (
             <option key={value} value={value}>
               {t(`patientForm.insuranceOptions.${value}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </FormField>
       {watch("insurance_status") === "present" && (
         <>

@@ -1,8 +1,12 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import type { Appointment } from "@/lib/api/types";
+import { useSession } from "@/components/providers/session-provider";
+import { formatDate } from "@/lib/utils";
 
 export function PatientAppointments({
   patientId,
@@ -14,6 +18,7 @@ export function PatientAppointments({
   isLoading: boolean;
 }) {
   const t = useTranslations();
+  const user = useSession();
   return (
     <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -44,7 +49,7 @@ export function PatientAppointments({
             </div>
             <div className="text-right">
               <p className="text-sm text-slate-700">
-                {new Date(appointment.start_at).toLocaleDateString()}
+                {formatDate(appointment.start_at, user.date_format)}
               </p>
               <Badge
                 className="mt-1"

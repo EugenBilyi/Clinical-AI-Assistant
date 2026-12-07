@@ -14,6 +14,7 @@ class UserResponse(ApiModel):
     first_name: str
     last_name: str
     display_name: str | None
+    date_format: str
     role_code: str
     is_active: bool
     must_change_password: bool

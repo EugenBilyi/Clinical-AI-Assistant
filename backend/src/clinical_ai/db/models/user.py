@@ -50,6 +50,10 @@ class User(Base):
     first_name: Mapped[str] = mapped_column(String(100))
     last_name: Mapped[str] = mapped_column(String(100))
     display_name: Mapped[str | None] = mapped_column(String(30))
+    date_format: Mapped[str] = mapped_column(
+        String(10),
+        server_default="DD.MM.YYYY",
+    )
     role_id: Mapped[UUID] = mapped_column(ForeignKey("roles.id"))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     must_change_password: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))

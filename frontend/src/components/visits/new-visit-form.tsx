@@ -8,6 +8,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/form/form-field";
+import { Select } from "@/components/ui/select";
 import { api, apiMutation, ApiError } from "@/lib/api/client";
 import type { Patient, Visit } from "@/lib/api/types";
 
@@ -37,12 +39,8 @@ export function NewVisitForm() {
 
   return (
     <div className="max-w-2xl rounded-xl border border-[var(--border)] bg-white p-6">
-      <label className="block space-y-2">
-        <span className="text-sm font-semibold text-slate-700">
-          {t("patients.title")}
-        </span>
-        <select
-          className="form-select"
+      <FormField required label={t("patients.title")}>
+        <Select
           value={patientId}
           onChange={(event) => setPatientId(event.target.value)}
         >
@@ -53,8 +51,8 @@ export function NewVisitForm() {
               {patient.active_identifier}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </FormField>
       <div className="mt-6 flex justify-end">
         <Button disabled={!patientId || saving} onClick={submit}>
           {saving && <LoaderCircle className="size-4 animate-spin" />}

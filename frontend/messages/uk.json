@@ -42,6 +42,8 @@
     "email": "Електронна пошта",
     "emailPlaceholder": "name@hospital.ua",
     "password": "Пароль",
+    "showPassword": "Показати пароль",
+    "hidePassword": "Приховати пароль",
     "signIn": "Увійти",
     "signingIn": "Вхід…",
     "changeTitle": "Змініть тимчасовий пароль",
@@ -65,6 +67,7 @@
     "request_error": "Не вдалося виконати запит."
   },
   "dashboard": {
+    "today": "Сьогодні",
     "welcome": "Доброго дня, {name}",
     "workday": "Ось огляд вашої роботи.",
     "upcoming": "Найближчі записи",
@@ -217,6 +220,7 @@
     "allergen": "Алерген",
     "reaction": "Реакція",
     "durationYears": "Тривалість у роках",
+    "startDate": "Дата початку",
     "years": "років",
     "allergyStatus": {
       "no_known_allergies": "Відомих алергій немає",
@@ -244,7 +248,15 @@
     "email": "Електронна пошта",
     "role": "Роль",
     "language": "Мова інтерфейсу",
-    "password": "Пароль"
+    "password": "Пароль",
+    "dateFormat": "Формат дати",
+    "dateFormatHint": "Обраний формат використовується для всіх дат в інтерфейсі.",
+    "dateFormats": {
+      "dmyDot": "ДД.ММ.РРРР — 31.12.2026",
+      "dmySlash": "ДД/ММ/РРРР — 31/12/2026",
+      "mdySlash": "ММ/ДД/РРРР — 12/31/2026",
+      "iso": "РРРР-ММ-ДД — 2026-12-31"
+    }
   },
   "admin": {
     "users": "Користувачі",

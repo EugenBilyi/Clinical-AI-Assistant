@@ -11,6 +11,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { FormField } from "@/components/form/form-field";
 import { ApiError, api, apiMutation } from "@/lib/api/client";
 import type { Appointment, Patient, User } from "@/lib/api/types";
 
@@ -73,8 +75,8 @@ export function AppointmentForm() {
       className="max-w-3xl rounded-xl border border-[var(--border)] bg-white p-5 md:p-7"
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <Field label={t("patientForm.identity")} error={errors.patient_id?.message}>
-          <select className="form-select" {...register("patient_id")}>
+        <FormField required label={t("patientForm.identity")} error={errors.patient_id?.message}>
+          <Select {...register("patient_id")}>
             <option value="">—</option>
             {patients.data?.map((patient) => (
               <option key={patient.id} value={patient.id}>
@@ -82,22 +84,23 @@ export function AppointmentForm() {
                 {patient.active_identifier ?? patient.phone_e164}
               </option>
             ))}
-          </select>
-        </Field>
-        <Field label={t("appointments.doctor")} error={errors.doctor_id?.message}>
-          <select className="form-select" {...register("doctor_id")}>
+          </Select>
+        </FormField>
+        <FormField required label={t("appointments.doctor")} error={errors.doctor_id?.message}>
+          <Select {...register("doctor_id")}>
             <option value="">—</option>
             {doctors.data?.map((doctor) => (
               <option key={doctor.id} value={doctor.id}>
                 {doctor.first_name} {doctor.last_name}
               </option>
             ))}
-          </select>
-        </Field>
-        <Field label={t("appointments.dateTime")} error={errors.start_at?.message}>
+          </Select>
+        </FormField>
+        <FormField required label={t("appointments.dateTime")} error={errors.start_at?.message}>
           <Input type="datetime-local" {...register("start_at")} />
-        </Field>
-        <Field
+        </FormField>
+        <FormField
+          required
           label={t("appointments.duration")}
           error={errors.duration_minutes?.message}
         >
@@ -107,11 +110,11 @@ export function AppointmentForm() {
             max={480}
             {...register("duration_minutes", { valueAsNumber: true })}
           />
-        </Field>
+        </FormField>
         <div className="md:col-span-2">
-          <Field label={t("appointments.reason")} error={errors.reason?.message}>
+          <FormField required label={t("appointments.reason")} error={errors.reason?.message}>
             <Input {...register("reason")} />
-          </Field>
+          </FormField>
         </div>
       </div>
       <div className="mt-7 flex justify-end gap-2 border-t border-slate-100 pt-5">
@@ -124,23 +127,5 @@ export function AppointmentForm() {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block space-y-2">
-      <span className="text-sm font-semibold text-slate-700">{label}</span>
-      {children}
-      {error && <span className="block text-xs text-red-600">{error}</span>}
-    </label>
   );
 }

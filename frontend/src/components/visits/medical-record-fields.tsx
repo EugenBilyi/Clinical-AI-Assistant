@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 
 const textFields = [
   "complaints",
@@ -33,22 +34,16 @@ export function MedicalRecordFields({
   return (
     <div className="space-y-5 p-5">
       {textFields.map((field) => (
-        <label key={field} className="block space-y-2">
-          <span className="text-sm font-semibold text-slate-700">
-            {labels[field]}
-          </span>
+        <FormField key={field} required label={labels[field]}>
           <textarea
             value={form[field] ?? ""}
             onChange={(event) => onChange(field, event.target.value)}
             disabled={disabled}
             className="min-h-28 w-full resize-y rounded-lg border border-[var(--border)] px-3.5 py-3 text-sm leading-6 outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:bg-slate-50 disabled:text-slate-600"
           />
-        </label>
+        </FormField>
       ))}
-      <label className="block space-y-2">
-        <span className="text-sm font-semibold text-slate-700">
-          {t("clinical.icd10")}
-        </span>
+      <FormField label={t("clinical.icd10")}>
         <Input
           value={form.diagnosis_icd10_code ?? ""}
           onChange={(event) =>
@@ -58,7 +53,7 @@ export function MedicalRecordFields({
           placeholder="G44.2"
           className="max-w-xs"
         />
-      </label>
+      </FormField>
     </div>
   );
 }

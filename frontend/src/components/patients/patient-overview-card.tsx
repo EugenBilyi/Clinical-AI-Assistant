@@ -1,11 +1,16 @@
+"use client";
+
 import { CalendarDays, ContactRound, FileHeart, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { PatientDetail } from "@/lib/api/types";
+import { useSession } from "@/components/providers/session-provider";
+import { formatDate } from "@/lib/utils";
 
 export function PatientOverviewCard({ patient }: { patient: PatientDetail }) {
   const t = useTranslations();
+  const user = useSession();
   return (
     <section className="rounded-xl border border-[var(--border)] bg-white p-5 md:p-6">
       <h2 className="font-semibold text-slate-950">
@@ -13,7 +18,7 @@ export function PatientOverviewCard({ patient }: { patient: PatientDetail }) {
       </h2>
       <dl className="mt-5 grid gap-5 sm:grid-cols-2">
         <DetailItem icon={CalendarDays} label={t("patients.dateOfBirth")}>
-          {new Date(patient.date_of_birth).toLocaleDateString()}
+          {formatDate(patient.date_of_birth, user.date_format)}
         </DetailItem>
         <DetailItem icon={Phone} label={t("patients.phone")}>
           {patient.phone_e164 ?? "—"}

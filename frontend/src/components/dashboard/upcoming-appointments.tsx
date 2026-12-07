@@ -3,14 +3,17 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import type { Appointment } from "@/lib/api/types";
+import type { Appointment, DateFormat } from "@/lib/api/types";
+import { formatDate } from "@/lib/utils";
 
 export function UpcomingAppointments({
   appointments,
   isLoading,
+  dateFormat,
 }: {
   appointments: Appointment[];
   isLoading: boolean;
+  dateFormat: DateFormat;
 }) {
   const t = useTranslations();
   return (
@@ -43,6 +46,9 @@ export function UpcomingAppointments({
               </p>
             </div>
             <div className="shrink-0 text-right">
+              <p className="text-xs text-slate-500">
+                {formatDate(appointment.start_at, dateFormat)}
+              </p>
               <p className="text-sm font-medium text-slate-700">
                 {new Date(appointment.start_at).toLocaleTimeString([], {
                   hour: "2-digit",

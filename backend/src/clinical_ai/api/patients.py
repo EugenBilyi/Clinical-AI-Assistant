@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -30,8 +30,16 @@ def list_patients(
     query: str | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
+    sort_by: Literal["default", "name", "date_of_birth"] = "default",
+    sort_order: Literal["asc", "desc"] = "asc",
 ) -> list[PatientListItem]:
-    return PatientService(db).list_patients(query, limit, offset)
+    return PatientService(db).list_patients(
+        query,
+        limit,
+        offset,
+        sort_by,
+        sort_order,
+    )
 
 
 @router.get("/{patient_id}", response_model=PatientDetail)

@@ -14,6 +14,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 import { api, apiMutation, ApiError } from "@/lib/api/client";
 import type { Visit } from "@/lib/api/types";
 
@@ -125,11 +126,13 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
         title={t("visits.discontinue")}
         description={t("visits.discontinueHint")}
       >
-        <Input
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          autoFocus
-        />
+        <FormField required label={t("appointments.reason")}>
+          <Input
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            autoFocus
+          />
+        </FormField>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDiscontinue(false)}>
             {t("common.cancel")}

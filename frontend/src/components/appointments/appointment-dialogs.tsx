@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 
 export function AppointmentStatusDialog({
   status,
@@ -22,12 +23,13 @@ export function AppointmentStatusDialog({
       onClose={onClose}
       title={t("appointments.reasonRequired")}
     >
-      <Input
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder={t("appointments.reason")}
-        autoFocus
-      />
+      <FormField required label={t("appointments.reason")}>
+        <Input
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          autoFocus
+        />
+      </FormField>
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           {t("common.cancel")}
@@ -63,22 +65,16 @@ export function RescheduleDialog({
       title={t("appointments.reschedule")}
     >
       <div className="space-y-4">
-        <div>
-          <label className="mb-2 block text-sm font-semibold">
-            {t("appointments.dateTime")}
-          </label>
+        <FormField required label={t("appointments.dateTime")}>
           <Input
             type="datetime-local"
             value={startAt}
             onChange={(event) => setStartAt(event.target.value)}
           />
-        </div>
-        <div>
-          <label className="mb-2 block text-sm font-semibold">
-            {t("appointments.reason")}
-          </label>
+        </FormField>
+        <FormField required label={t("appointments.reason")}>
           <Input value={reason} onChange={(event) => setReason(event.target.value)} />
-        </div>
+        </FormField>
       </div>
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>

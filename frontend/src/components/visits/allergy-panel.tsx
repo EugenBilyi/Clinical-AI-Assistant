@@ -8,6 +8,7 @@ import type { ClinicalProfile } from "@/components/visits/hooks/use-clinical-pro
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form/form-field";
 
 export function AllergyPanel({
   profile,
@@ -68,41 +69,46 @@ export function AllergyPanel({
         title={t("clinical.addAllergy")}
       >
         <div className="space-y-4">
-          <Input
-            placeholder={t("clinical.allergen")}
-            value={form.allergen}
-            onChange={(event) =>
-              setForm((value) => ({ ...value, allergen: event.target.value }))
-            }
-          />
-          <Input
-            placeholder={t("clinical.reaction")}
-            value={form.reaction}
-            onChange={(event) =>
-              setForm((value) => ({ ...value, reaction: event.target.value }))
-            }
-          />
-          <Input
-            type="number"
-            placeholder={t("clinical.durationYears")}
-            value={form.duration_years}
-            onChange={(event) =>
-              setForm((value) => ({
-                ...value,
-                duration_years: event.target.value,
-              }))
-            }
-          />
-          <Input
-            type="date"
-            value={form.starts_at_or_changed_at}
-            onChange={(event) =>
-              setForm((value) => ({
-                ...value,
-                starts_at_or_changed_at: event.target.value,
-              }))
-            }
-          />
+          <FormField required label={t("clinical.allergen")}>
+            <Input
+              value={form.allergen}
+              onChange={(event) =>
+                setForm((value) => ({ ...value, allergen: event.target.value }))
+              }
+            />
+          </FormField>
+          <FormField required label={t("clinical.reaction")}>
+            <Input
+              value={form.reaction}
+              onChange={(event) =>
+                setForm((value) => ({ ...value, reaction: event.target.value }))
+              }
+            />
+          </FormField>
+          <FormField label={t("clinical.durationYears")}>
+            <Input
+              type="number"
+              value={form.duration_years}
+              onChange={(event) =>
+                setForm((value) => ({
+                  ...value,
+                  duration_years: event.target.value,
+                }))
+              }
+            />
+          </FormField>
+          <FormField required label={t("clinical.startDate")}>
+            <Input
+              type="date"
+              value={form.starts_at_or_changed_at}
+              onChange={(event) =>
+                setForm((value) => ({
+                  ...value,
+                  starts_at_or_changed_at: event.target.value,
+                }))
+              }
+            />
+          </FormField>
         </div>
         <DialogActions
           onCancel={() => setOpen(false)}
