@@ -9,6 +9,7 @@ export function useMedicalRecord(visitId: string) {
   const queryClient = useQueryClient();
   const recordQuery = useQuery({
     queryKey: ["medical-record", visitId],
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       try {
         return await api<MedicalRecord>(

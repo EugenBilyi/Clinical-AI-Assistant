@@ -47,6 +47,12 @@ The three locale message files are in `messages/` and use nested translation
 keys. Backend user-entered names and clinical text remain in their original
 language.
 
+Active dashboard, patient, appointment, visit and user lists, appointment
+details and vital signs refresh every three seconds while the tab is visible.
+Patient and clinical detail views are not polled because their read endpoints
+create audit events; medical record drafts are not polled to avoid replacing
+unsaved edits.
+
 ## Component structure
 
 Domain views are composed from small reusable components:

@@ -32,7 +32,8 @@ export function IdentitySection({ form }: FormProps) {
       </FormField>
       <FormField required label={t("patientForm.gender")} error={formState.errors.gender?.message}>
         <Select {...register("gender")}>
-          {(["unknown", "female", "male", "other"] as const).map((value) => (
+          <option value="" disabled>—</option>
+          {(["female", "male", "other"] as const).map((value) => (
             <option key={value} value={value}>
               {t(`patientForm.genderOptions.${value}`)}
             </option>
@@ -69,11 +70,12 @@ export function ContactSection({ form }: FormProps) {
 
 export function InsuranceSection({ form }: FormProps) {
   const t = useTranslations();
-  const { register, watch } = form;
+  const { register, watch, formState } = form;
   return (
     <FormSection title={t("patientForm.insurance")}>
-      <FormField required label={t("patientForm.insuranceStatus")}>
+      <FormField required label={t("patientForm.insuranceStatus")} error={formState.errors.insurance_status?.message}>
         <Select {...register("insurance_status")}>
+          <option value="" disabled>—</option>
           {(["unknown", "present", "absent"] as const).map((value) => (
             <option key={value} value={value}>
               {t(`patientForm.insuranceOptions.${value}`)}
@@ -83,10 +85,10 @@ export function InsuranceSection({ form }: FormProps) {
       </FormField>
       {watch("insurance_status") === "present" && (
         <>
-          <FormField label={t("patientForm.insuranceName")}>
+          <FormField label={t("patientForm.insuranceName")} error={formState.errors.insurance_name?.message}>
             <Input {...register("insurance_name")} />
           </FormField>
-          <FormField label={t("patientForm.insuranceCode")}>
+          <FormField label={t("patientForm.insuranceCode")} error={formState.errors.insurance_code?.message}>
             <Input {...register("insurance_code")} />
           </FormField>
         </>
@@ -97,7 +99,7 @@ export function InsuranceSection({ form }: FormProps) {
 
 export function AddressSection({ form }: FormProps) {
   const t = useTranslations();
-  const { register } = form;
+  const { register, formState } = form;
   return (
     <FormSection title={t("patientForm.address")}>
       <FormField label={t("patientForm.street")}>
@@ -115,7 +117,7 @@ export function AddressSection({ form }: FormProps) {
       <FormField label={t("patientForm.postalCode")}>
         <Input {...register("address_postal_code")} />
       </FormField>
-      <FormField label={t("patientForm.countryCode")}>
+      <FormField label={t("patientForm.countryCode")} error={formState.errors.address_country_code?.message}>
         <Input maxLength={2} {...register("address_country_code")} />
       </FormField>
     </FormSection>
@@ -130,13 +132,13 @@ export function EmergencyContactSection({ form }: FormProps) {
       title={t("patientForm.emergencyContact")}
       description={t("patientForm.optional")}
     >
-      <FormField label={t("patientForm.firstName")}>
+      <FormField label={t("patientForm.firstName")} error={formState.errors.contact_first_name?.message}>
         <Input {...register("contact_first_name")} />
       </FormField>
-      <FormField label={t("patientForm.lastName")}>
+      <FormField label={t("patientForm.lastName")} error={formState.errors.contact_last_name?.message}>
         <Input {...register("contact_last_name")} />
       </FormField>
-      <FormField label={t("patientForm.relationship")}>
+      <FormField label={t("patientForm.relationship")} error={formState.errors.contact_relationship?.message}>
         <Input {...register("contact_relationship")} />
       </FormField>
       <FormField label={t("patients.phone")} error={formState.errors.contact_phone_e164?.message}>

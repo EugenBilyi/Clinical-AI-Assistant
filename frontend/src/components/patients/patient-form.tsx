@@ -36,7 +36,7 @@ export function PatientForm({ patient }: { patient?: PatientDetail }) {
           <Button variant="secondary" onClick={form.cancel}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" disabled={form.formState.isSubmitting}>
+          <Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isValid}>
             {form.formState.isSubmitting && (
               <LoaderCircle className="size-4 animate-spin" />
             )}

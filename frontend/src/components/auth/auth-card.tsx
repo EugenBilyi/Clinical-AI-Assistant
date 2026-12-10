@@ -7,7 +7,7 @@ export function AuthCard({
   subtitle,
   children,
 }: {
-  title: string;
+  title?: string;
   subtitle: string;
   children: ReactNode;
 }) {
@@ -42,9 +42,11 @@ export function AuthCard({
               NIS
             </span>
           </div>
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-950">
-            {title}
-          </h2>
+          {title && (
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-950">
+              {title}
+            </h2>
+          )}
           <p className="mt-2 text-sm leading-6 text-slate-500">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>

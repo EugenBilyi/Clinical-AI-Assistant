@@ -35,7 +35,7 @@ export function SortableTableHeader({
     >
       <button
         type="button"
-        className="flex items-center gap-1.5 whitespace-nowrap hover:text-slate-900"
+        className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap hover:text-slate-900"
         onClick={() => onSort(column)}
       >
         {children}

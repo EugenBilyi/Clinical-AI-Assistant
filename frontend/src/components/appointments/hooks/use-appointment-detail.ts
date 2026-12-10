@@ -46,14 +46,17 @@ export function useAppointmentDetail(appointmentId: string) {
   const rescheduleMutation = useMutation({
     mutationFn: ({
       startAt,
-      reason,
+      changeReason,
+      visitReason,
     }: {
       startAt: string;
-      reason: string;
+      changeReason: string;
+      visitReason?: string;
     }) =>
       apiMutation(`/api/appointments/${appointmentId}`, "PATCH", {
         start_at: new Date(startAt).toISOString(),
-        change_reason: reason,
+        change_reason: changeReason,
+        ...(visitReason !== undefined ? { reason: visitReason } : {}),
       }),
     onSuccess: () => queryClient.invalidateQueries(),
   });

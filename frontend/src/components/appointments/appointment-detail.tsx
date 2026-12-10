@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import {
   AppointmentStatusDialog,
+  ConfirmArrivalDialog,
   RescheduleDialog,
 } from "@/components/appointments/appointment-dialogs";
 import { AppointmentHistory } from "@/components/appointments/appointment-history";
@@ -23,6 +24,7 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
     "cancelled" | "no_show" | null
   >(null);
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [arrivalOpen, setArrivalOpen] = useState(false);
   const {
     appointmentQuery,
     historyQuery,
@@ -31,8 +33,14 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
     visitMutation,
   } = useAppointmentDetail(appointmentId);
 
-  const handleError = (error: unknown) =>
-    toast.error(t(`errors.${(error as ApiError).code}`));
+  const handleError = (error: unknown) => {
+    const apiError = error as ApiError;
+    toast.error(
+      apiError.message === "Appointment time must be in the future"
+        ? t("appointments.pastDate")
+        : t(`errors.${apiError.code}`),
+    );
+  };
 
   if (!appointmentQuery.data) {
     return <div className="h-64 animate-pulse rounded-xl bg-white" />;
@@ -43,12 +51,7 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
       <AppointmentSummary
         appointment={appointmentQuery.data}
         currentUserId={user.id}
-        onArrived={() =>
-          statusMutation.mutate(
-            { status: "arrived" },
-            { onError: handleError },
-          )
-        }
+        onArrived={() => setArrivalOpen(true)}
         onCancel={() => setStatusDialog("cancelled")}
         onNoShow={() => setStatusDialog("no_show")}
         onReschedule={() => setRescheduleOpen(true)}
@@ -60,7 +63,22 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
         }
       />
       <AppointmentHistory items={historyQuery.data ?? []} />
-      <AppointmentStatusDialog
+      {arrivalOpen && (
+        <ConfirmArrivalDialog
+          onClose={() => setArrivalOpen(false)}
+          pending={statusMutation.isPending}
+          onConfirm={() =>
+            statusMutation.mutate(
+              { status: "arrived" },
+              {
+                onSuccess: () => setArrivalOpen(false),
+                onError: handleError,
+              },
+            )
+          }
+        />
+      )}
+      {statusDialog && <AppointmentStatusDialog
         status={statusDialog}
         onClose={() => setStatusDialog(null)}
         onConfirm={(reason) => {
@@ -73,20 +91,22 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
             },
           );
         }}
-      />
-      <RescheduleDialog
+      />}
+      {rescheduleOpen && <RescheduleDialog
         open={rescheduleOpen}
+        visitReason={appointmentQuery.data.reason}
+        pending={rescheduleMutation.isPending}
         onClose={() => setRescheduleOpen(false)}
-        onConfirm={(startAt, reason) =>
+        onConfirm={(startAt, changeReason, visitReason) =>
           rescheduleMutation.mutate(
-            { startAt, reason },
+            { startAt, changeReason, visitReason },
             {
               onSuccess: () => setRescheduleOpen(false),
               onError: handleError,
             },
           )
         }
-      />
+      />}
     </div>
   );
 }

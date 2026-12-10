@@ -49,6 +49,17 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+input:not(:disabled):not([type="hidden"]),
+textarea:not(:disabled),
+summary,
+[role="button"]:not([aria-disabled="true"]),
+[role="option"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 ::selection {
   background: #bfe7df;
 }
@@ -68,6 +79,12 @@ a {
 .form-select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+[data-invalid="true"] input,
+[data-invalid="true"] select,
+[data-invalid="true"] textarea {
+  border-color: #ef4444;
 }
 
 @media (prefers-reduced-motion: no-preference) {

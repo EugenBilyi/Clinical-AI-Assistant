@@ -67,7 +67,7 @@ export function AppointmentSummary({
             </Button>
           )}
           {appointment.status === "planned" && (
-            <Button variant="ghost" onClick={onNoShow}>
+            <Button variant="secondary" onClick={onNoShow}>
               {t("appointments.noShow")}
             </Button>
           )}

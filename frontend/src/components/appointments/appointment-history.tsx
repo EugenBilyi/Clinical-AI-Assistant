@@ -21,8 +21,12 @@ export function AppointmentHistory({
             <span className="mt-1 size-2 rounded-full bg-teal-500" />
             <div>
               <p className="text-sm font-medium text-slate-800">
-                {item.action}
-                {item.field_name ? ` · ${item.field_name}` : ""}
+                {t.has(`appointments.historyActions.${item.action}`)
+                  ? t(`appointments.historyActions.${item.action}`)
+                  : item.action}
+                {item.field_name && t.has(`appointments.historyFields.${item.field_name}`)
+                  ? ` · ${t(`appointments.historyFields.${item.field_name}`)}`
+                  : ""}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {item.old_value && `${item.old_value} → `}

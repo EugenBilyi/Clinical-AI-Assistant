@@ -12,23 +12,30 @@ import { ApiError, apiMutation } from "@/lib/api/client";
 import type { PatientDetail } from "@/lib/api/types";
 
 export const patientFormSchema = z.object({
-  first_name: z.string().trim().min(1).max(100),
-  last_name: z.string().trim().min(1).max(100),
-  date_of_birth: z.string().min(1),
-  gender: z.enum(["male", "female", "other", "unknown"]),
+  first_name: z.string().trim().min(1, "required").max(100, "tooLong"),
+  last_name: z.string().trim().min(1, "required").max(100, "tooLong"),
+  date_of_birth: z.string().min(1, "required").refine((value) => !value || value <= new Date().toLocaleDateString("en-CA"), "futureDate"),
+  gender: z.enum(["male", "female", "other", "unknown", ""]),
   phone_e164: z
     .string()
-    .regex(/^\+[1-9][0-9]{7,14}$/)
+    .regex(/^\+[1-9][0-9 ]{7,25}$/, "phone")
+    .refine((value) => /^\+[1-9][0-9]{7,14}$/.test(value.replaceAll(" ", "")), "phone")
     .optional()
     .or(z.literal("")),
-  email: z.email().optional().or(z.literal("")),
+  email: z.email("email").optional().or(z.literal("")),
   citizenship_country_code: z
     .string()
-    .length(2)
+    .length(2, "country")
     .optional()
     .or(z.literal("")),
-  rodne_number: z.string().optional().or(z.literal("")),
-  insurance_status: z.enum(["present", "absent", "unknown"]),
+  rodne_number: z.string().optional().refine((value) => {
+    if (!value?.trim()) return true;
+    const compact = value.replaceAll(" ", "");
+    if (!/^\d{6}\/\d{3,4}$/.test(compact)) return false;
+    const digits = compact.replace("/", "");
+    return digits.length !== 10 || Number(digits) % 11 === 0;
+  }, "identifier"),
+  insurance_status: z.enum(["present", "absent", "unknown", ""]),
   insurance_name: z.string().optional(),
   insurance_code: z.string().optional(),
   address_street: z.string().optional(),
@@ -36,15 +43,33 @@ export const patientFormSchema = z.object({
   address_apartment: z.string().optional(),
   address_city: z.string().optional(),
   address_postal_code: z.string().optional(),
-  address_country_code: z.string().length(2).optional().or(z.literal("")),
+  address_country_code: z.string().length(2, "country").optional().or(z.literal("")),
   contact_first_name: z.string().optional(),
   contact_last_name: z.string().optional(),
   contact_relationship: z.string().optional(),
   contact_phone_e164: z
     .string()
-    .regex(/^\+[1-9][0-9]{7,14}$/)
+    .regex(/^\+[1-9][0-9 ]{7,25}$/, "phone")
+    .refine((value) => /^\+[1-9][0-9]{7,14}$/.test(value.replaceAll(" ", "")), "phone")
     .optional()
     .or(z.literal("")),
+}).superRefine((values, ctx) => {
+  if (!values.gender || values.gender === "unknown") {
+    ctx.addIssue({ code: "custom", path: ["gender"], message: "required" });
+  }
+  if (!values.insurance_status) {
+    ctx.addIssue({ code: "custom", path: ["insurance_status"], message: "required" });
+  }
+  if (values.insurance_status === "present" && !values.insurance_name?.trim() && !values.insurance_code?.trim()) {
+    ctx.addIssue({ code: "custom", path: ["insurance_name"], message: "insurance" });
+    ctx.addIssue({ code: "custom", path: ["insurance_code"], message: "insurance" });
+  }
+  const contactStarted = [values.contact_first_name, values.contact_last_name, values.contact_relationship, values.contact_phone_e164].some((value) => value?.trim());
+  if (contactStarted) {
+    for (const field of ["contact_first_name", "contact_last_name", "contact_relationship", "contact_phone_e164"] as const) {
+      if (!values[field]?.trim()) ctx.addIssue({ code: "custom", path: [field], message: "required" });
+    }
+  }
 });
 
 export type PatientFormValues = z.infer<typeof patientFormSchema>;
@@ -55,6 +80,7 @@ export function usePatientForm(patient?: PatientDetail) {
   const [serverError, setServerError] = useState("");
   const form = useForm<PatientFormValues>({
     resolver: zodResolver(patientFormSchema),
+    mode: "onChange",
     defaultValues: getPatientDefaults(patient),
   });
 
@@ -77,8 +103,14 @@ export function usePatientForm(patient?: PatientDetail) {
       for (const [field, message] of Object.entries(apiError.fieldErrors)) {
         form.setError(field as keyof PatientFormValues, { message });
       }
-      setServerError(t(`errors.${apiError.code}`));
-      toast.error(t(`errors.${apiError.code}`));
+      const message = apiError.message === "This patient identifier is already in use"
+        ? t("validation.identifierTaken")
+        : apiError.message || t(`errors.${apiError.code}`);
+      if (apiError.message === "This patient identifier is already in use") {
+        form.setError("rodne_number", { message: "identifierTaken" });
+      }
+      setServerError(message);
+      toast.error(message);
     }
   }
 
@@ -96,7 +128,7 @@ function getPatientDefaults(patient?: PatientDetail): PatientFormValues {
     first_name: patient?.first_name ?? "",
     last_name: patient?.last_name ?? "",
     date_of_birth: patient?.date_of_birth ?? "",
-    gender: patient?.gender ?? "unknown",
+    gender: patient?.gender === "unknown" ? "" : patient?.gender ?? "",
     phone_e164: patient?.phone_e164 ?? "",
     email: patient?.email ?? "",
     citizenship_country_code: patient?.citizenship_country_code ?? "SK",
@@ -105,7 +137,7 @@ function getPatientDefaults(patient?: PatientDetail): PatientFormValues {
         (item) =>
           item.is_active && item.identifier_type === "rodne_number",
       )?.identifier_value ?? "",
-    insurance_status: patient?.insurance_status ?? "unknown",
+    insurance_status: patient?.insurance_status ?? "",
     insurance_name: patient?.insurance_name ?? "",
     insurance_code: patient?.insurance_code ?? "",
     address_street: patient?.address?.street ?? "",
@@ -125,7 +157,7 @@ function toPatientPayload(values: PatientFormValues) {
       date_of_birth: values.date_of_birth,
       gender: values.gender,
       citizenship_country_code: values.citizenship_country_code || null,
-      phone_e164: values.phone_e164 || null,
+      phone_e164: values.phone_e164?.replaceAll(" ", "") || null,
       email: values.email || null,
       insurance_status: values.insurance_status,
       insurance_name: values.insurance_name || null,
@@ -146,7 +178,7 @@ function toPatientPayload(values: PatientFormValues) {
             first_name: values.contact_first_name,
             last_name: values.contact_last_name || "",
             relationship: values.contact_relationship || "contact",
-            phone_e164: values.contact_phone_e164,
+            phone_e164: values.contact_phone_e164.replaceAll(" ", ""),
           }]
         : [],
   };

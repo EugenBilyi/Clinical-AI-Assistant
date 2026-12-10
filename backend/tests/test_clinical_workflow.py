@@ -32,6 +32,18 @@ def test_complete_appointment_visit_and_audit_workflow(
     assert appointment.status_code == 201, appointment.text
     appointment_id = appointment.json()["id"]
 
+    past_reschedule = client.patch(
+        f"/api/appointments/{appointment_id}",
+        json={
+            "start_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+            "change_reason": "Reschedule",
+        },
+    )
+    assert past_reschedule.status_code == 422
+    assert client.get(f"/api/appointments/{appointment_id}").json()["start_at"] == (
+        appointment.json()["start_at"]
+    )
+
     arrived = client.post(
         f"/api/appointments/{appointment_id}/status",
         json={"status": "arrived"},

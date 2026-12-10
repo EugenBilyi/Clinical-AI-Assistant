@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -17,6 +18,9 @@ export function AmendmentDialog({
 }) {
   const t = useTranslations();
   const [reason, setReason] = useState("");
+  useEffect(() => {
+    if (!open) setReason("");
+  }, [open]);
   return (
     <Dialog
       open={open}

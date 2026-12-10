@@ -1,4 +1,15 @@
 {
+  "validation": {
+    "required": "Toto pole je povinné.",
+    "tooLong": "Maximálna dĺžka je 100 znakov.",
+    "phone": "Zadajte platné medzinárodné telefónne číslo, napr. +421 951 111 000.",
+    "email": "Zadajte platnú e-mailovú adresu.",
+    "country": "Zadajte dvojpísmenový kód krajiny.",
+    "insurance": "Zadajte názov alebo kód poisťovne.",
+    "futureDate": "Dátum narodenia nemôže byť v budúcnosti.",
+    "identifier": "Zadajte platné rodné číslo, napr. 900512/4824.",
+    "identifierTaken": "Toto rodné číslo sa už používa."
+  },
   "common": {
     "appName": "Clinical NIS",
     "save": "Uložiť",
@@ -90,6 +101,20 @@
     "details": "Detail pacienta"
   },
   "appointments": {
+    "searchDoctor": "Hľadať lekára podľa mena",
+    "pastDate": "Vyberte budúci dátum a čas.",
+    "historyActions": {
+      "created": "Vytvorené",
+      "updated": "Upravené",
+      "status_changed": "Zmenený stav"
+    },
+    "historyFields": {
+      "start_at": "Dátum a čas",
+      "doctor_id": "Lekár",
+      "duration_minutes": "Trvanie",
+      "reason": "Dôvod",
+      "status": "Stav"
+    },
     "title": "Termíny",
     "subtitle": "Plánujte a spravujte návštevy pacientov.",
     "new": "Nový termín",
@@ -97,7 +122,11 @@
     "dateTime": "Dátum a čas",
     "duration": "Trvanie (minúty)",
     "reason": "Dôvod návštevy",
+    "rescheduleReason": "Dôvod presunutia",
+    "cancellationReason": "Dôvod zrušenia",
+    "noShowReason": "Dôvod neprítomnosti",
     "markArrived": "Označiť príchod",
+    "confirmArrival": "Naozaj chcete označiť, že pacient prišiel?",
     "reschedule": "Presunúť",
     "cancel": "Zrušiť termín",
     "noShow": "Pacient neprišiel",

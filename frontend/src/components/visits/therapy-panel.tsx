@@ -29,9 +29,13 @@ export function TherapyPanel({
     frequency: "",
     start_date: "",
   });
+  const close = () => {
+    setOpen(false);
+    setForm({ medication_name: "", dosage: "", administration_route: "", frequency: "", start_date: "" });
+  };
   const submit = () => {
     onAdd(form);
-    setOpen(false);
+    close();
   };
 
   return (
@@ -65,7 +69,7 @@ export function TherapyPanel({
       </ProfileSection>
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title={t("clinical.addTherapy")}
       >
         <div className="grid gap-4 sm:grid-cols-2">
@@ -105,7 +109,7 @@ export function TherapyPanel({
           </FormField>
         </div>
         <DialogActions
-          onCancel={() => setOpen(false)}
+          onCancel={close}
           onSave={submit}
           disabled={!form.medication_name || isPending}
         />

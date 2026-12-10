@@ -1,4 +1,15 @@
 {
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "Maximum length is 100 characters.",
+    "phone": "Enter a valid international phone number, e.g. +421 951 111 000.",
+    "email": "Enter a valid email address.",
+    "country": "Enter a two-letter country code.",
+    "insurance": "Enter the insurer name or code.",
+    "futureDate": "Date of birth cannot be in the future.",
+    "identifier": "Enter a valid birth number, e.g. 900512/4824.",
+    "identifierTaken": "This patient identifier is already in use."
+  },
   "common": {
     "appName": "Clinical NIS",
     "save": "Save",
@@ -90,6 +101,20 @@
     "details": "Patient detail"
   },
   "appointments": {
+    "searchDoctor": "Search for a doctor by name",
+    "pastDate": "Choose a future date and time.",
+    "historyActions": {
+      "created": "Created",
+      "updated": "Updated",
+      "status_changed": "Status changed"
+    },
+    "historyFields": {
+      "start_at": "Date and time",
+      "doctor_id": "Doctor",
+      "duration_minutes": "Duration",
+      "reason": "Reason",
+      "status": "Status"
+    },
     "title": "Appointments",
     "subtitle": "Schedule and manage patient appointments.",
     "new": "New appointment",
@@ -97,7 +122,11 @@
     "dateTime": "Date and time",
     "duration": "Duration (minutes)",
     "reason": "Reason for visit",
+    "rescheduleReason": "Reason for rescheduling",
+    "cancellationReason": "Reason for cancellation",
+    "noShowReason": "Reason for absence",
     "markArrived": "Mark as arrived",
+    "confirmArrival": "Are you sure you want to mark the patient as arrived?",
     "reschedule": "Reschedule",
     "cancel": "Cancel appointment",
     "noShow": "Patient did not attend",

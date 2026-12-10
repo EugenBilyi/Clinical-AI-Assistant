@@ -58,7 +58,10 @@ export function UsersView() {
       />
       <CreateUserDialog
         open={createOpen}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => {
+          setCreateOpen(false);
+          users.resetForm();
+        }}
         form={users.form}
         setForm={users.setForm}
         pending={users.createMutation.isPending}

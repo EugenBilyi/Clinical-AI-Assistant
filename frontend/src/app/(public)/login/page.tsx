@@ -8,7 +8,7 @@ export default async function LoginPage() {
   const t = await getTranslations("auth");
 
   return (
-    <AuthCard title={t("title")} subtitle={t("subtitle")}>
+    <AuthCard subtitle={t("subtitle")}>
       <div className="absolute right-5 top-5">
         <LanguageMenu />
       </div>

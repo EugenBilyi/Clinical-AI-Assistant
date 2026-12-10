@@ -27,6 +27,10 @@ export function AllergyPanel({
     duration_years: "",
     starts_at_or_changed_at: "",
   });
+  const close = () => {
+    setOpen(false);
+    setForm({ allergen: "", reaction: "", duration_years: "", starts_at_or_changed_at: "" });
+  };
   const submit = () => {
     onAdd({
       ...form,
@@ -34,7 +38,7 @@ export function AllergyPanel({
         ? Number(form.duration_years)
         : null,
     });
-    setOpen(false);
+    close();
   };
 
   return (
@@ -65,7 +69,7 @@ export function AllergyPanel({
       </ProfileSection>
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title={t("clinical.addAllergy")}
       >
         <div className="space-y-4">
@@ -111,7 +115,7 @@ export function AllergyPanel({
           </FormField>
         </div>
         <DialogActions
-          onCancel={() => setOpen(false)}
+          onCancel={close}
           onSave={submit}
           disabled={
             !form.allergen ||

@@ -122,7 +122,10 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
 
       <Dialog
         open={discontinue}
-        onClose={() => setDiscontinue(false)}
+        onClose={() => {
+          setDiscontinue(false);
+          setReason("");
+        }}
         title={t("visits.discontinue")}
         description={t("visits.discontinueHint")}
       >

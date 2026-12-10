@@ -1,4 +1,4 @@
-from datetime import timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from sqlalchemy import literal_column, select
@@ -140,6 +140,8 @@ class AppointmentService:
             else appointment.start_at
         )
         next_duration = request.duration_minutes or appointment.duration_minutes
+        if request.start_at is not None and next_start <= datetime.now(timezone.utc):
+            raise ValidationError("Appointment time must be in the future")
         self._ensure_doctor(next_doctor_id)
         if schedule_changed:
             self._ensure_available(
