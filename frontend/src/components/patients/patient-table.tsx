@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePatients } from "@/components/patients/hooks/use-patients";
 import { PatientTableRow } from "@/components/patients/patient-table-row";
 import { PatientTableToolbar } from "@/components/patients/patient-table-toolbar";
-import { SortableTableHeader } from "@/components/patients/sortable-table-header";
+import { SortableTableHeader } from "@/components/ui/sortable-table-header";
 
 export function PatientTable() {
   const t = useTranslations();

@@ -82,6 +82,11 @@ The backend currently provides:
 Doctors can filter their visit list by appointment using
 `GET /api/visits?appointment_id=<uuid>`.
 
+The administrator audit endpoint supports `actor_search` (name, email or ID),
+`patient_search` (name or ID), and the existing exact ID filters. Names are
+current account and patient details, not historical snapshots.
+`GET /api/audit/event-types` lists supported and previously recorded event types.
+
 OpenAPI is available at `http://localhost:8000/docs`.
 
 Initial user accounts from `initial_data.sql` are:

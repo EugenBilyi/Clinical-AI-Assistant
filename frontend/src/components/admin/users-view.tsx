@@ -13,7 +13,9 @@ import { UserTable } from "@/components/admin/user-table";
 import { useUsers } from "@/components/admin/hooks/use-users";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
+import type { User } from "@/lib/api/types";
 
 export function UsersView() {
   const t = useTranslations();
@@ -23,6 +25,8 @@ export function UsersView() {
   const [createOpen, setCreateOpen] = useState(false);
   const [resetId, setResetId] = useState<string | null>(null);
   const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [inactiveOnly, setInactiveOnly] = useState(false);
+  const [deactivateUser, setDeactivateUser] = useState<User | null>(null);
   const handleError = (error: Error) =>
     toast.error(errorMessage(error));
 
@@ -44,19 +48,60 @@ export function UsersView() {
             </button>
           ))}
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" />
-          {t("admin.newUser")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant={inactiveOnly ? "primary" : "secondary"}
+            aria-pressed={inactiveOnly}
+            onClick={() => setInactiveOnly((current) => !current)}
+          >
+            {t("admin.inactiveOnly")}
+          </Button>
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" />
+            {t("admin.newUser")}
+          </Button>
+        </div>
       </div>
       <UserTable
-        users={users.users}
+        users={inactiveOnly ? users.users.filter((user) => !user.is_active) : users.users}
         currentUserId={currentUser.id}
         onReset={setResetId}
-        onDeactivate={(userId) =>
-          users.deactivateMutation.mutate(userId, { onError: handleError })
-        }
+        onDeactivate={setDeactivateUser}
       />
+      <Dialog
+        open={deactivateUser !== null}
+        onClose={() => {
+          if (!users.deactivateMutation.isPending) setDeactivateUser(null);
+        }}
+        title={t("admin.deactivate")}
+        description={deactivateUser ? t("admin.confirmDeactivate", {
+          name: `${deactivateUser.first_name} ${deactivateUser.last_name}`,
+          email: deactivateUser.email,
+        }) : undefined}
+      >
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="secondary"
+            disabled={users.deactivateMutation.isPending}
+            onClick={() => setDeactivateUser(null)}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            disabled={users.deactivateMutation.isPending}
+            onClick={() => {
+              if (!deactivateUser) return;
+              users.deactivateMutation.mutate(deactivateUser.id, {
+                onSuccess: () => setDeactivateUser(null),
+                onError: handleError,
+              });
+            }}
+          >
+            {t("admin.deactivate")}
+          </Button>
+        </div>
+      </Dialog>
       <CreateUserDialog
         open={createOpen}
         onClose={() => {

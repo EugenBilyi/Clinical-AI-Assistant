@@ -1,8 +1,11 @@
 import { KeyRound, ShieldOff, UserRound } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 
+import { sortUsers, type UserSortColumn, type UserSortOrder } from "@/components/admin/sort-users";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SortableTableHeader } from "@/components/ui/sortable-table-header";
 import type { User } from "@/lib/api/types";
 
 export function UserTable({
@@ -14,22 +17,52 @@ export function UserTable({
   users: User[];
   currentUserId: string;
   onReset: (userId: string) => void;
-  onDeactivate: (userId: string) => void;
+  onDeactivate: (user: User) => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  const [sortBy, setSortBy] = useState<UserSortColumn | null>(null);
+  const [sortOrder, setSortOrder] = useState<UserSortOrder>("asc");
+  const sortedUsers = useMemo(() => sortUsers(
+    users,
+    sortBy,
+    sortOrder,
+    new Intl.Collator(locale, { sensitivity: "base", numeric: true }),
+    {
+      registrar: t("nav.role.registrar"),
+      doctor: t("nav.role.doctor"),
+      administrator: t("nav.role.administrator"),
+    },
+  ), [users, sortBy, sortOrder, locale, t]);
+
+  function sort(column: UserSortColumn) {
+    if (sortBy === column) {
+      setSortOrder((current) => current === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(column);
+      setSortOrder("asc");
+    }
+  }
+
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
+    <div className="rounded-xl border border-[var(--border)] bg-white">
       <table className="w-full text-left">
         <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-          <tr>
-            <th className="px-5 py-3">{t("admin.user")}</th>
-            <th className="px-5 py-3">{t("profile.role")}</th>
-            <th className="px-5 py-3">{t("admin.status")}</th>
+          <tr className="[&>th:first-child]:rounded-tl-xl [&>th:last-child]:rounded-tr-xl">
+            <SortableTableHeader column="name" sortBy={sortBy} sortOrder={sortOrder} onSort={sort}>
+              {t("admin.user")}
+            </SortableTableHeader>
+            <SortableTableHeader column="role" sortBy={sortBy} sortOrder={sortOrder} onSort={sort}>
+              {t("profile.role")}
+            </SortableTableHeader>
+            <SortableTableHeader column="status" sortBy={sortBy} sortOrder={sortOrder} onSort={sort}>
+              {t("admin.status")}
+            </SortableTableHeader>
             <th className="px-5 py-3 text-right">{t("admin.actions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {users.map((user) => (
+          {sortedUsers.map((user) => (
             <tr key={user.id}>
               <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
@@ -54,23 +87,33 @@ export function UserTable({
               </td>
               <td className="px-5 py-4">
                 <div className="flex justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title={t("admin.resetPassword")}
-                    onClick={() => onReset(user.id)}
-                  >
-                    <KeyRound className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title={t("admin.deactivate")}
-                    disabled={!user.is_active || user.id === currentUserId}
-                    onClick={() => onDeactivate(user.id)}
-                  >
-                    <ShieldOff className="size-4" />
-                  </Button>
+                  <span className="group relative inline-flex hover:z-30 focus-within:z-30">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("admin.resetPassword")}
+                      onClick={() => onReset(user.id)}
+                    >
+                      <KeyRound className="size-4" />
+                    </Button>
+                    <span aria-hidden="true" className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1 whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-xs text-white group-hover:visible group-focus-within:visible">
+                      {t("admin.resetPassword")}
+                    </span>
+                  </span>
+                  <span className="group relative inline-flex hover:z-30 focus-within:z-30">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("admin.deactivate")}
+                      disabled={!user.is_active || user.id === currentUserId}
+                      onClick={() => onDeactivate(user)}
+                    >
+                      <ShieldOff className="size-4" />
+                    </Button>
+                    <span aria-hidden="true" className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1 whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-xs text-white group-hover:visible group-focus-within:visible">
+                      {t("admin.deactivate")}
+                    </span>
+                  </span>
                 </div>
               </td>
             </tr>

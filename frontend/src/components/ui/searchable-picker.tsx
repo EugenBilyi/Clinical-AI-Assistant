@@ -23,6 +23,7 @@ export function SearchablePicker({
   invalid,
   loading,
   error,
+  inputId,
 }: {
   value: string;
   selectedLabel: string;
@@ -36,6 +37,7 @@ export function SearchablePicker({
   invalid: boolean;
   loading: boolean;
   error: boolean;
+  inputId?: string;
 }) {
   const t = useTranslations();
   const listId = useId();
@@ -62,6 +64,7 @@ export function SearchablePicker({
   return (
     <div className="relative">
       <Input
+        id={inputId}
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}

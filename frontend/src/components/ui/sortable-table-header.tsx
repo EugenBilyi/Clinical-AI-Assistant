@@ -1,8 +1,6 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 
-import type { PatientSortBy, PatientSortOrder } from "@/components/patients/hooks/use-patients";
-
-export function SortableTableHeader({
+export function SortableTableHeader<Column extends string>({
   children,
   column,
   sortBy,
@@ -10,10 +8,10 @@ export function SortableTableHeader({
   onSort,
 }: {
   children: React.ReactNode;
-  column: Exclude<PatientSortBy, "default">;
-  sortBy: PatientSortBy;
-  sortOrder: PatientSortOrder;
-  onSort: (column: Exclude<PatientSortBy, "default">) => void;
+  column: Column;
+  sortBy: Column | "default" | null;
+  sortOrder: "asc" | "desc";
+  onSort: (column: Column) => void;
 }) {
   const active = sortBy === column;
   const Icon = !active
