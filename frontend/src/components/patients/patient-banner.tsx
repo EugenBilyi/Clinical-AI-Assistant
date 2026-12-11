@@ -74,7 +74,9 @@ function AllergyBadge({
   const label =
     status === "allergies_known"
       ? t("clinical.knownAllergyCount", { count })
-      : t(`clinical.allergyStatus.${status}`);
+      : status === "unknown"
+        ? t("clinical.allergyStatus.unknownBadge")
+        : t(`clinical.allergyStatus.${status}`);
   const variant =
     status === "allergies_known"
       ? "danger"

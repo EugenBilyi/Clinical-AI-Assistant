@@ -25,6 +25,7 @@
     "language": "Jazyk",
     "previous": "Predchádzajúce",
     "next": "Nasledujúce",
+    "retry": "Skúsiť znova",
     "all": "Všetky",
     "localVersion": "v0.1 · Lokálne"
   },
@@ -71,11 +72,31 @@
   "errors": {
     "authentication_error": "E-mail alebo heslo nie je správne.",
     "authorization_error": "Na túto akciu nemáte oprávnenie.",
-    "conflict": "Operáciu nie je možné vykonať kvôli aktuálnemu stavu dát.",
+    "conflict": "Údaje sú v konflikte. Obnovte stránku a skúste to znova; ak problém pretrváva, kontaktujte správcu.",
     "not_found": "Požadovaný záznam sa nenašiel.",
     "validation_error": "Skontrolujte zadané údaje.",
     "network_error": "Server neodpovedá. Skúste to znova.",
-    "request_error": "Požiadavku sa nepodarilo dokončiť."
+    "request_error": "Požiadavku sa nepodarilo dokončiť.",
+    "details": {
+      "pastAppointment": "Vyberte budúci dátum a čas termínu.",
+      "closedAppointment": "Ukončený alebo zrušený termín nemožno presunúť.",
+      "overlappingAppointment": "Lekár už má v tomto čase iný termín. Vyberte iný čas alebo lekára.",
+      "activeVisit": "Pred zrušením termínu musí lekár prerušiť jeho prebiehajúcu návštevu.",
+      "assignedDoctor": "Návštevu môže začať iba lekár priradený k termínu.",
+      "arrivalRequired": "Najprv označte príchod pacienta k termínu.",
+      "visitExists": "K tomuto termínu už existuje návšteva. Otvorte ju zo zoznamu návštev.",
+      "recordRequired": "Pred ukončením návštevy dokončite zdravotný záznam.",
+      "recordActiveVisit": "Zdravotný záznam možno upravovať iba počas aktívnej návštevy.",
+      "recordAmendment": "Dokončený záznam možno zmeniť iba cez opravu.",
+      "vitalsActiveVisit": "Vitálne funkcie možno pridať iba počas aktívnej návštevy.",
+      "activeAllergies": "Pred označením pacienta ako bez známych alergií deaktivujte jeho aktívne alergie.",
+      "allergyRequired": "Najprv pridajte aspoň jednu alergiu.",
+      "emailInUse": "Tento e-mail už používa aktívny používateľ.",
+      "inactiveUser": "Heslo neaktívneho používateľa nemožno obnoviť.",
+      "identifierInUse": "Tento identifikátor pacienta sa už používa.",
+      "recordFieldsRequired": "Vyplňte ťažkosti, anamnézu, vyšetrenie, diagnózu a odporúčania.",
+      "statusChanged": "Stav záznamu sa zmenil. Obnovte stránku a skontrolujte dostupné akcie."
+    }
   },
   "dashboard": {
     "today": "Dnes",
@@ -132,6 +153,9 @@
     "noShow": "Pacient neprišiel",
     "reasonRequired": "Uveďte dôvod",
     "startVisit": "Začať návštevu",
+    "openVisit": "Otvoriť návštevu",
+    "visitLookupError": "Nepodarilo sa overiť existujúcu návštevu.",
+    "assignedToOtherDoctor": "Termín je priradený lekárovi {name}. Návštevu môže začať iba priradený lekár.",
     "history": "História zmien",
     "status": {
       "planned": "Naplánovaný",
@@ -204,6 +228,8 @@
     "complete": "Ukončiť návštevu",
     "discontinue": "Prerušiť návštevu",
     "discontinueHint": "Uveďte dôvod prerušenia.",
+    "discontinueReason": "Dôvod prerušenia",
+    "unsavedHint": "Neuložené údaje zostanú pri prepínaní kariet, ale po opustení stránky sa stratia. Uložte ich príslušným tlačidlom.",
     "tabs": {
       "record": "Zdravotný záznam",
       "vitals": "Vitálne funkcie",
@@ -254,7 +280,8 @@
     "allergyStatus": {
       "no_known_allergies": "Bez známych alergií",
       "allergies_known": "Známe alergie",
-      "unknown": "Neoverené"
+      "unknown": "Neoverené",
+      "unknownBadge": "Alergie: neoverené"
     },
     "knownAllergyCount": "{count, plural, one {# známa alergia} few {# známe alergie} other {# známych alergií}}",
     "therapy": "Terapia",

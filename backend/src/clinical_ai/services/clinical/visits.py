@@ -30,6 +30,7 @@ class VisitOperations:
         limit: int,
         offset: int,
         actor_id: UUID,
+        appointment_id: UUID | None = None,
     ) -> list[VisitResponse]:
         query = (
             select(Visit)
@@ -40,6 +41,8 @@ class VisitOperations:
         )
         if patient_id is not None:
             query = query.where(Visit.patient_id == patient_id)
+        if appointment_id is not None:
+            query = query.where(Visit.appointment_id == appointment_id)
         return [self._visit_response(visit) for visit in self.db.scalars(query).all()]
 
     def get_visit(self, visit_id: UUID, actor_id: UUID | None = None) -> VisitResponse:

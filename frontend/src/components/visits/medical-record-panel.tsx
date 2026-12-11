@@ -2,19 +2,22 @@
 
 import { CheckCircle2, LoaderCircle, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AmendmentDialog } from "@/components/visits/amendment-dialog";
 import { useMedicalRecord } from "@/components/visits/hooks/use-medical-record";
 import { MedicalRecordFields } from "@/components/visits/medical-record-fields";
 import { Button } from "@/components/ui/button";
-import type { ApiError } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
 import type { Visit } from "@/lib/api/types";
 
 export function MedicalRecordPanel({ visit }: { visit: Visit }) {
   const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const [form, setForm] = useState<Record<string, string>>({});
+  const dirty = useRef(false);
+  const editVersion = useRef(0);
   const [amendmentDialog, setAmendmentDialog] = useState(false);
   const [amendmentReason, setAmendmentReason] = useState("");
   const { recordQuery, saveMutation, completeMutation } =
@@ -22,7 +25,7 @@ export function MedicalRecordPanel({ visit }: { visit: Visit }) {
 
   useEffect(() => {
     const record = recordQuery.data;
-    if (!record) return;
+    if (!record || dirty.current) return;
     setForm({
       complaints: record.complaints ?? "",
       anamnesis: record.anamnesis ?? "",
@@ -33,13 +36,13 @@ export function MedicalRecordPanel({ visit }: { visit: Visit }) {
     });
   }, [recordQuery.data]);
 
-  const onError = (error: Error) =>
-    toast.error(t(`errors.${(error as ApiError).code}`));
+  const onError = (error: Error) => toast.error(errorMessage(error));
   const completed = recordQuery.data?.status === "completed";
   const editingAmendment = completed && Boolean(amendmentReason);
   const openVisit = visit.status === "in_progress" || visit.status === "on_hold";
 
-  const save = () =>
+  const save = () => {
+    const savedVersion = editVersion.current;
     saveMutation.mutate(
       {
         form,
@@ -47,17 +50,24 @@ export function MedicalRecordPanel({ visit }: { visit: Visit }) {
       },
       {
         onSuccess: () => {
+          if (editVersion.current === savedVersion) dirty.current = false;
           setAmendmentReason("");
           toast.success(t("clinical.saved"));
         },
         onError,
       },
     );
-  const complete = () =>
+  };
+  const complete = () => {
+    const savedVersion = editVersion.current;
     completeMutation.mutate(form, {
-      onSuccess: () => toast.success(t("clinical.completed")),
+      onSuccess: () => {
+        if (editVersion.current === savedVersion) dirty.current = false;
+        toast.success(t("clinical.completed"));
+      },
       onError,
     });
+  };
 
   return (
     <section className="rounded-xl border border-[var(--border)] bg-white">
@@ -79,10 +89,16 @@ export function MedicalRecordPanel({ visit }: { visit: Visit }) {
       </div>
       <MedicalRecordFields
         form={form}
-        onChange={(field, value) =>
-          setForm((current) => ({ ...current, [field]: value }))
+        onChange={(field, value) => {
+          dirty.current = true;
+          editVersion.current += 1;
+          setForm((current) => ({ ...current, [field]: value }));
+        }}
+        disabled={
+          (completed && !editingAmendment) ||
+          saveMutation.isPending ||
+          completeMutation.isPending
         }
-        disabled={completed && !editingAmendment}
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
         <span className="text-xs text-slate-400">

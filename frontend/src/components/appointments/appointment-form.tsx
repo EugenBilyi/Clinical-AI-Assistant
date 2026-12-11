@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { SearchablePicker } from "@/components/ui/searchable-picker";
 import { FormField } from "@/components/form/form-field";
 import { PatientPicker } from "@/components/appointments/patient-picker";
-import { ApiError, api, apiMutation } from "@/lib/api/client";
+import { api, apiMutation } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
 import type { Appointment, User } from "@/lib/api/types";
 
 const schema = z.object({
@@ -30,6 +31,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function AppointmentForm() {
   const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const router = useRouter();
   const params = useSearchParams();
   const [doctorSearch, setDoctorSearch] = useState("");
@@ -75,7 +77,7 @@ export function AppointmentForm() {
       );
       router.replace(`/appointments/${appointment.id}`);
     } catch (error) {
-      toast.error(t(`errors.${(error as ApiError).code}`));
+      toast.error(errorMessage(error));
     }
   }
 

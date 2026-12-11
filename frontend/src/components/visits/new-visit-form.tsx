@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -9,19 +8,17 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/form/form-field";
-import { Select } from "@/components/ui/select";
-import { api, apiMutation, ApiError } from "@/lib/api/client";
-import type { Patient, Visit } from "@/lib/api/types";
+import { PatientPicker } from "@/components/appointments/patient-picker";
+import { apiMutation } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
+import type { Visit } from "@/lib/api/types";
 
 export function NewVisitForm() {
   const t = useTranslations();
   const router = useRouter();
+  const errorMessage = useApiErrorMessage();
   const [patientId, setPatientId] = useState("");
   const [saving, setSaving] = useState(false);
-  const patients = useQuery({
-    queryKey: ["patients-for-visit"],
-    queryFn: () => api<Patient[]>("/api/patients?limit=200"),
-  });
 
   async function submit() {
     setSaving(true);
@@ -31,7 +28,7 @@ export function NewVisitForm() {
       });
       router.replace(`/visits/${visit.id}`);
     } catch (error) {
-      toast.error(t(`errors.${(error as ApiError).code}`));
+      toast.error(errorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -40,18 +37,12 @@ export function NewVisitForm() {
   return (
     <div className="max-w-2xl rounded-xl border border-[var(--border)] bg-white p-6">
       <FormField required label={t("patients.title")}>
-        <Select
+        <PatientPicker
           value={patientId}
-          onChange={(event) => setPatientId(event.target.value)}
-        >
-          <option value="">—</option>
-          {patients.data?.map((patient) => (
-            <option key={patient.id} value={patient.id}>
-              {patient.first_name} {patient.last_name} ·{" "}
-              {patient.active_identifier}
-            </option>
-          ))}
-        </Select>
+          onChange={setPatientId}
+          onBlur={() => {}}
+          invalid={false}
+        />
       </FormField>
       <div className="mt-6 flex justify-end">
         <Button disabled={!patientId || saving} onClick={submit}>

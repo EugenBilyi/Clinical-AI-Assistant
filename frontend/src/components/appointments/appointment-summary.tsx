@@ -8,6 +8,11 @@ import type { Appointment } from "@/lib/api/types";
 export function AppointmentSummary({
   appointment,
   currentUserId,
+  isDoctor,
+  visitId,
+  visitLoading,
+  visitError,
+  onRetryVisit,
   onArrived,
   onCancel,
   onNoShow,
@@ -16,6 +21,11 @@ export function AppointmentSummary({
 }: {
   appointment: Appointment;
   currentUserId: string;
+  isDoctor: boolean;
+  visitId?: string;
+  visitLoading: boolean;
+  visitError: boolean;
+  onRetryVisit: () => void;
   onArrived: () => void;
   onCancel: () => void;
   onNoShow: () => void;
@@ -56,10 +66,26 @@ export function AppointmentSummary({
           )}
           {appointment.status === "arrived" &&
             appointment.doctor_id === currentUserId && (
-              <Button onClick={onStartVisit}>
-                <Play className="size-4" />
-                {t("appointments.startVisit")}
-              </Button>
+              <div>
+                <Button disabled={visitLoading || visitError} onClick={onStartVisit}>
+                  <Play className="size-4" />
+                  {t(visitId ? "appointments.openVisit" : "appointments.startVisit")}
+                </Button>
+                {visitError && (
+                  <div className="mt-1 text-xs text-red-600">
+                    {t("appointments.visitLookupError")}{" "}
+                    <button type="button" className="underline" onClick={onRetryVisit}>
+                      {t("common.retry")}
+                    </button>
+                  </div>
+                )}
+          {appointment.status === "arrived" && isDoctor &&
+                appointment.doctor_id !== currentUserId && (
+                  <p className="max-w-xs text-sm text-slate-500">
+                    {t("appointments.assignedToOtherDoctor", { name: appointment.doctor_name })}
+                  </p>
+                )}
+              </div>
             )}
           {isOpen && (
             <Button variant="danger" onClick={onCancel}>

@@ -36,12 +36,14 @@ def list_visits(
     patient_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
+    appointment_id: UUID | None = None,
 ) -> list[VisitResponse]:
     return ClinicalService(db).list_visits(
         patient_id,
         limit,
         offset,
         current_user.id,
+        appointment_id,
     )
 
 

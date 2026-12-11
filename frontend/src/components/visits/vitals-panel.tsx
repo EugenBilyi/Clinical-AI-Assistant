@@ -6,11 +6,12 @@ import { toast } from "sonner";
 import { useVitals } from "@/components/visits/hooks/use-vitals";
 import { VitalsForm } from "@/components/visits/vitals-form";
 import { VitalsTable } from "@/components/visits/vitals-table";
-import type { ApiError } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
 import type { Visit } from "@/lib/api/types";
 
 export function VitalsPanel({ visit }: { visit: Visit }) {
   const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const { vitals, form, updateField, mutation } = useVitals(visit.id);
   const open = visit.status === "in_progress" || visit.status === "on_hold";
 
@@ -28,7 +29,7 @@ export function VitalsPanel({ visit }: { visit: Visit }) {
           mutation.mutate(undefined, {
             onSuccess: () => toast.success(t("clinical.saved")),
             onError: (error) =>
-              toast.error(t(`errors.${(error as ApiError).code}`)),
+              toast.error(errorMessage(error)),
           })
         }
       />

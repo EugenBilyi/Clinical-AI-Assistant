@@ -13,17 +13,18 @@ import { UserTable } from "@/components/admin/user-table";
 import { useUsers } from "@/components/admin/hooks/use-users";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
-import type { ApiError } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
 
 export function UsersView() {
   const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const currentUser = useSession();
   const users = useUsers();
   const [createOpen, setCreateOpen] = useState(false);
   const [resetId, setResetId] = useState<string | null>(null);
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const handleError = (error: Error) =>
-    toast.error(t(`errors.${(error as ApiError).code}`));
+    toast.error(errorMessage(error));
 
   return (
     <div className="space-y-5">

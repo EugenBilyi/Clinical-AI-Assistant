@@ -15,11 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/form/form-field";
-import { api, apiMutation, ApiError } from "@/lib/api/client";
+import { api, apiMutation } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
 import type { Visit } from "@/lib/api/types";
 
 export function VisitWorkspace({ visitId }: { visitId: string }) {
   const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const user = useSession();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"record" | "vitals" | "profile">("record");
@@ -45,7 +47,7 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
       setReason("");
       await queryClient.invalidateQueries({ queryKey: ["visit", visitId] });
     } catch (error) {
-      toast.error(t(`errors.${(error as ApiError).code}`));
+      toast.error(errorMessage(error));
     }
   }
 
@@ -114,11 +116,12 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
         ))}
       </div>
 
-      {tab === "record" && <MedicalRecordPanel visit={visit} />}
-      {tab === "vitals" && <VitalsPanel visit={visit} />}
-      {tab === "profile" && (
-        <ClinicalProfilePanel patientId={visit.patient_id} />
-      )}
+      <p className="text-xs text-slate-500">{t("visits.unsavedHint")}</p>
+      <div hidden={tab !== "record"}><MedicalRecordPanel key={visit.id} visit={visit} /></div>
+      <div hidden={tab !== "vitals"}><VitalsPanel key={visit.id} visit={visit} /></div>
+      <div hidden={tab !== "profile"}>
+        <ClinicalProfilePanel key={visit.id} patientId={visit.patient_id} />
+      </div>
 
       <Dialog
         open={discontinue}
@@ -129,7 +132,7 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
         title={t("visits.discontinue")}
         description={t("visits.discontinueHint")}
       >
-        <FormField required label={t("appointments.reason")}>
+        <FormField required label={t("visits.discontinueReason")}>
           <Input
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -137,7 +140,10 @@ export function VisitWorkspace({ visitId }: { visitId: string }) {
           />
         </FormField>
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setDiscontinue(false)}>
+          <Button variant="secondary" onClick={() => {
+            setDiscontinue(false);
+            setReason("");
+          }}>
             {t("common.cancel")}
           </Button>
           <Button

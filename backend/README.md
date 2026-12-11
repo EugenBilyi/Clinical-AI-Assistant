@@ -79,6 +79,9 @@ The backend currently provides:
 - visits, medical records, amendments, allergies, therapies and vital signs;
 - administrator-only audit queries.
 
+Doctors can filter their visit list by appointment using
+`GET /api/visits?appointment_id=<uuid>`.
+
 OpenAPI is available at `http://localhost:8000/docs`.
 
 Initial user accounts from `initial_data.sql` are:

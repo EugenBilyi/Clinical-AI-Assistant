@@ -16,7 +16,7 @@ export function AllergyPanel({
   isPending,
 }: {
   profile: ClinicalProfile["allergy_profile"];
-  onAdd: (payload: Record<string, unknown>) => void;
+  onAdd: (payload: Record<string, unknown>) => Promise<boolean>;
   isPending: boolean;
 }) {
   const t = useTranslations();
@@ -31,14 +31,14 @@ export function AllergyPanel({
     setOpen(false);
     setForm({ allergen: "", reaction: "", duration_years: "", starts_at_or_changed_at: "" });
   };
-  const submit = () => {
-    onAdd({
+  const submit = async () => {
+    const saved = await onAdd({
       ...form,
       duration_years: form.duration_years
         ? Number(form.duration_years)
         : null,
     });
-    close();
+    if (saved) close();
   };
 
   return (

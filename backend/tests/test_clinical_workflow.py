@@ -80,9 +80,21 @@ def test_complete_appointment_visit_and_audit_workflow(
     )
     assert visit.status_code == 201, visit.text
     visit_id = visit.json()["id"]
+    unrelated_visit = client.post(
+        "/api/visits", json={"patient_id": str(patient_id)}
+    )
+    assert unrelated_visit.status_code == 201, unrelated_visit.text
+    matching_visits = client.get(
+        "/api/visits", params={"appointment_id": appointment_id}
+    )
+    assert matching_visits.status_code == 200
+    assert [item["id"] for item in matching_visits.json()] == [visit_id]
 
     client.post("/api/auth/logout")
     login(client, other_doctor.email)
+    assert client.get(
+        "/api/visits", params={"appointment_id": appointment_id}
+    ).json() == []
     assert client.get(f"/api/visits/{visit_id}").status_code == 403
     assert client.get(
         f"/api/visits/{visit_id}/medical-record"

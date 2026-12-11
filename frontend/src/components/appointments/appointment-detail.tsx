@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,10 +14,12 @@ import { AppointmentHistory } from "@/components/appointments/appointment-histor
 import { AppointmentSummary } from "@/components/appointments/appointment-summary";
 import { useAppointmentDetail } from "@/components/appointments/hooks/use-appointment-detail";
 import { useSession } from "@/components/providers/session-provider";
-import { ApiError } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
+import { useApiErrorMessage } from "@/lib/api/use-api-error-message";
+import type { Visit } from "@/lib/api/types";
 
 export function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
-  const t = useTranslations();
+  const errorMessage = useApiErrorMessage();
   const router = useRouter();
   const user = useSession();
   const [statusDialog, setStatusDialog] = useState<
@@ -32,15 +34,17 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
     rescheduleMutation,
     visitMutation,
   } = useAppointmentDetail(appointmentId);
+  const canStartVisit =
+    user.role_code === "doctor" &&
+    appointmentQuery.data?.status === "arrived" &&
+    appointmentQuery.data.doctor_id === user.id;
+  const relatedVisit = useQuery({
+    queryKey: ["appointment-visit", appointmentId],
+    queryFn: () => api<Visit[]>(`/api/visits?appointment_id=${encodeURIComponent(appointmentId)}&limit=1`),
+    enabled: canStartVisit,
+  });
 
-  const handleError = (error: unknown) => {
-    const apiError = error as ApiError;
-    toast.error(
-      apiError.message === "Appointment time must be in the future"
-        ? t("appointments.pastDate")
-        : t(`errors.${apiError.code}`),
-    );
-  };
+  const handleError = (error: unknown) => toast.error(errorMessage(error));
 
   if (!appointmentQuery.data) {
     return <div className="h-64 animate-pulse rounded-xl bg-white" />;
@@ -51,16 +55,25 @@ export function AppointmentDetail({ appointmentId }: { appointmentId: string }) 
       <AppointmentSummary
         appointment={appointmentQuery.data}
         currentUserId={user.id}
+        isDoctor={user.role_code === "doctor"}
+        visitId={relatedVisit.data?.[0]?.id}
+        visitLoading={relatedVisit.isFetching || visitMutation.isPending}
+        visitError={relatedVisit.isError}
+        onRetryVisit={() => void relatedVisit.refetch()}
         onArrived={() => setArrivalOpen(true)}
         onCancel={() => setStatusDialog("cancelled")}
         onNoShow={() => setStatusDialog("no_show")}
         onReschedule={() => setRescheduleOpen(true)}
-        onStartVisit={() =>
+        onStartVisit={() => {
+          if (relatedVisit.data?.[0]) {
+            router.push(`/visits/${relatedVisit.data[0].id}`);
+            return;
+          }
           visitMutation.mutate(undefined, {
             onSuccess: (visit) => router.push(`/visits/${visit.id}`),
             onError: handleError,
-          })
-        }
+          });
+        }}
       />
       <AppointmentHistory items={historyQuery.data ?? []} />
       {arrivalOpen && (

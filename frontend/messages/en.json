@@ -25,6 +25,7 @@
     "language": "Language",
     "previous": "Previous",
     "next": "Next",
+    "retry": "Try again",
     "all": "All",
     "localVersion": "v0.1 · Local"
   },
@@ -71,11 +72,31 @@
   "errors": {
     "authentication_error": "The email or password is incorrect.",
     "authorization_error": "You do not have permission for this action.",
-    "conflict": "The operation conflicts with the current data state.",
+    "conflict": "The data is in conflict. Refresh the page and try again; contact an administrator if the problem persists.",
     "not_found": "The requested record was not found.",
     "validation_error": "Check the submitted values.",
     "network_error": "The server is unavailable. Please try again.",
-    "request_error": "The request could not be completed."
+    "request_error": "The request could not be completed.",
+    "details": {
+      "pastAppointment": "Choose a future appointment date and time.",
+      "closedAppointment": "A completed or cancelled appointment cannot be rescheduled.",
+      "overlappingAppointment": "The doctor already has an appointment at this time. Choose another time or doctor.",
+      "activeVisit": "The doctor must discontinue the active visit before cancelling its appointment.",
+      "assignedDoctor": "Only the doctor assigned to the appointment can start the visit.",
+      "arrivalRequired": "First mark the patient as arrived for the appointment.",
+      "visitExists": "A visit already exists for this appointment. Open it from the visits list.",
+      "recordRequired": "Complete the medical record before completing the visit.",
+      "recordActiveVisit": "The medical record can only be edited during an active visit.",
+      "recordAmendment": "A completed record can only be changed through an amendment.",
+      "vitalsActiveVisit": "Vital signs can only be added during an active visit.",
+      "activeAllergies": "Deactivate active allergies before marking the patient as having no known allergies.",
+      "allergyRequired": "Add at least one allergy first.",
+      "emailInUse": "An active user already uses this email.",
+      "inactiveUser": "The password of an inactive user cannot be reset.",
+      "identifierInUse": "This patient identifier is already in use.",
+      "recordFieldsRequired": "Fill in complaints, medical history, examination, diagnosis and recommendations.",
+      "statusChanged": "The record status has changed. Refresh the page and check the available actions."
+    }
   },
   "dashboard": {
     "today": "Today",
@@ -132,6 +153,9 @@
     "noShow": "Patient did not attend",
     "reasonRequired": "Enter a reason",
     "startVisit": "Start visit",
+    "openVisit": "Open visit",
+    "visitLookupError": "Could not check for an existing visit.",
+    "assignedToOtherDoctor": "This appointment is assigned to {name}. Only the assigned doctor can start the visit.",
     "history": "Change history",
     "status": {
       "planned": "Scheduled",
@@ -204,6 +228,8 @@
     "complete": "Complete visit",
     "discontinue": "Discontinue visit",
     "discontinueHint": "Enter a reason for discontinuing the visit.",
+    "discontinueReason": "Reason for discontinuing",
+    "unsavedHint": "Unsaved entries remain when switching tabs, but are lost when leaving this page. Use the relevant save button.",
     "tabs": {
       "record": "Medical record",
       "vitals": "Vital signs",
@@ -254,7 +280,8 @@
     "allergyStatus": {
       "no_known_allergies": "No known allergies",
       "allergies_known": "Known allergies",
-      "unknown": "Not verified"
+      "unknown": "Not verified",
+      "unknownBadge": "Allergies: unverified"
     },
     "knownAllergyCount": "{count, plural, one {# known allergy} other {# known allergies}}",
     "therapy": "Therapy",

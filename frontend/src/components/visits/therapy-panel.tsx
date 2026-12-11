@@ -17,7 +17,7 @@ export function TherapyPanel({
   isPending,
 }: {
   therapies: ClinicalProfile["therapies"];
-  onAdd: (payload: Record<string, unknown>) => void;
+  onAdd: (payload: Record<string, unknown>) => Promise<boolean>;
   isPending: boolean;
 }) {
   const t = useTranslations();
@@ -33,9 +33,8 @@ export function TherapyPanel({
     setOpen(false);
     setForm({ medication_name: "", dosage: "", administration_route: "", frequency: "", start_date: "" });
   };
-  const submit = () => {
-    onAdd(form);
-    close();
+  const submit = async () => {
+    if (await onAdd(form)) close();
   };
 
   return (
